@@ -2,7 +2,8 @@ import RocketMacUI
 import SwiftUI
 
 /// One installed app in the list. Clicking it shows its details; the checkbox selects it.
-/// Its context menu has the common item actions and, while the app is open, Quit App.
+/// Its context menu has the common item actions and, while the app is open or runs processes
+/// in the background, the ones that stop it.
 struct AppListRow: View {
     let app: InstalledApp
     @ObservedObject var viewModel: UninstallerViewModel
@@ -10,6 +11,7 @@ struct AppListRow: View {
 
     private var isFocused: Bool { viewModel.focusedAppID == app.id }
     private var isRunning: Bool { viewModel.isRunning(app) }
+    private var hasBackgroundProcesses: Bool { !viewModel.backgroundProcesses(of: app).isEmpty }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -39,6 +41,8 @@ struct AppListRow: View {
 
             if isRunning {
                 RunningAppBadge()
+            } else if hasBackgroundProcesses {
+                BackgroundProcessesBadge()
             }
 
             Text(app.totalSize.formattedByteCount)
@@ -56,22 +60,29 @@ struct AppListRow: View {
         .contextMenu { contextMenu }
     }
 
-    /// A running app can't be selected, so the menu offers to quit it instead.
+    /// A running app can't be selected, so the menu offers to stop it instead. Stopping it
+    /// shows its details, where its notice tells how it goes and offers to force it if needed.
     private var contextMenu: some View {
         ItemContextMenu(
             url: app.info.url,
             selection: ItemMenuSelection(isSelected: viewModel.selectionState(of: app) == .all, canChange: !isRunning),
             onToggle: { viewModel.toggle(app) }
         ) {
-            if isRunning {
+            if isRunning || hasBackgroundProcesses {
                 Divider()
-                Button {
-                    Task { await viewModel.quit(app) }
-                } label: {
-                    Text("Quit App", bundle: .module, comment: "Button that asks a running app to quit.")
-                }
-                .disabled(viewModel.isQuitting(app))
+                stopButton(.stop)
+                stopButton(.stopAndUninstall)
             }
         }
+    }
+
+    private func stopButton(_ action: AppStopAction) -> some View {
+        Button {
+            viewModel.focusedAppID = app.id
+            Task { await viewModel.perform(action, on: app) }
+        } label: {
+            action.title
+        }
+        .disabled(viewModel.isStopping(app))
     }
 }

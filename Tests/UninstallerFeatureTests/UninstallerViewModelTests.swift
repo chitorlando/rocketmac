@@ -29,6 +29,7 @@ struct UninstallerViewModelTests {
         return UninstallerViewModel(
             scanner: scanner,
             runningApps: runningApps,
+            runningProcesses: runningApps,
             cleanupService: CleanupService(remover: remover)
         )
     }
@@ -180,17 +181,18 @@ struct UninstallerViewModelTests {
         #expect(!viewModel.selection.contains(zoom.bundle))
     }
 
-    @Test func quittingAnAppMakesItSelectable() async {
+    @Test func stoppingAnAppMakesItSelectable() async {
         let runningApps = FakeRunningApps(running: [zoom.info.url])
         let viewModel = await loadedViewModel(runningApps: runningApps)
 
-        let didQuit = await viewModel.quit(zoom)
+        let didStop = await viewModel.stop(zoom)
         viewModel.toggle(zoom)
 
-        #expect(didQuit)
+        #expect(didStop)
         #expect(runningApps.quitRequests == [zoom.info.url])
         #expect(!viewModel.isRunning(zoom))
-        #expect(!viewModel.isQuitting(zoom))
+        #expect(!viewModel.isStopping(zoom))
+        #expect(!viewModel.didFailToStop(zoom))
         #expect(viewModel.selectionState(of: zoom) == .all)
     }
 
@@ -210,15 +212,15 @@ struct UninstallerViewModelTests {
         #expect(!viewModel.selectedItems.contains(item(zoom, "zoom-cache")))
     }
 
-    @Test func quittingAnAppTheSystemRunsFromAnotherPlaceMakesItSelectable() async {
+    @Test func stoppingAnAppTheSystemRunsFromAnotherPlaceMakesItSelectable() async {
         let runningApps = FakeRunningApps()
         runningApps.runningElsewhere = [RunningApp(url: translocatedZoom, bundleID: "com.example.zoom")]
         let viewModel = await loadedViewModel(runningApps: runningApps)
 
-        let didQuit = await viewModel.quit(zoom)
+        let didStop = await viewModel.stop(zoom)
         viewModel.toggle(zoom)
 
-        #expect(didQuit)
+        #expect(didStop)
         #expect(runningApps.quitRequests == [zoom.info.url, translocatedZoom])
         #expect(!viewModel.isRunning(zoom))
         #expect(viewModel.selectionState(of: zoom) == .all)
@@ -229,10 +231,11 @@ struct UninstallerViewModelTests {
         runningApps.quitSucceeds = false
         let viewModel = await loadedViewModel(runningApps: runningApps)
 
-        let didQuit = await viewModel.quit(zoom)
+        let didStop = await viewModel.stop(zoom)
 
-        #expect(!didQuit)
+        #expect(!didStop)
         #expect(viewModel.isRunning(zoom))
+        #expect(viewModel.didFailToStop(zoom))
     }
 
     // MARK: Confirming
@@ -337,6 +340,7 @@ struct UninstallerViewModelTests {
         let viewModel = UninstallerViewModel(
             scanner: StubAppScanner(events: [.discovered(count: 1), .analyzed(notes)]),
             runningApps: FakeRunningApps(),
+            runningProcesses: FakeRunningApps(),
             cleanupService: CleanupService(remover: gated)
         )
         await viewModel.startLoading().value

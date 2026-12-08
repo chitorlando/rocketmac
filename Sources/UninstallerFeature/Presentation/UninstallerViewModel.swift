@@ -7,6 +7,10 @@ import RocketMacCore
 /// Items of running apps can never be selected or removed, and shared leftovers are
 /// only removed when the user marks them by hand (see `AppSelectionRule`). An app also
 /// counts as running when the system runs it from another place (see `RunningAppMatcher`).
+///
+/// An app that isn't open can still have processes running from inside it, such as agents it
+/// leaves in the background. They don't keep it from being uninstalled, but they are shown so
+/// they can be stopped first, and `stop(_:force:)` stops them with the app.
 @MainActor
 public final class UninstallerViewModel: ObservableObject {
     @Published public private(set) var phase: UninstallerPhase = .intro
@@ -37,7 +41,12 @@ public final class UninstallerViewModel: ObservableObject {
     @Published public private(set) var runningAppIDs: Set<InstalledApp.ID> = [] {
         didSet { forgetDerivedState(allSelectionState: true) }
     }
-    @Published public private(set) var quittingAppIDs: Set<InstalledApp.ID> = []
+    /// Processes running from inside each app that isn't open, such as its background agents.
+    /// Apps without any are left out.
+    @Published private var backgroundProcessesByApp: [InstalledApp.ID: [RunningProcess]] = [:]
+    @Published public private(set) var stoppingAppIDs: Set<InstalledApp.ID> = []
+    /// Apps still open, or with processes still running, after the last time they were stopped.
+    @Published public private(set) var unstoppedAppIDs: Set<InstalledApp.ID> = []
     /// What the user is asked to confirm before `uninstall()` moves it to the Trash, or
     /// `nil` while nothing is asked.
     @Published public private(set) var pendingUninstall: UninstallConfirmation?
@@ -66,6 +75,7 @@ public final class UninstallerViewModel: ObservableObject {
 
     private let scanner: any InstalledAppScanning
     private let runningApps: any RunningAppsProviding
+    private let runningProcesses: any RunningProcessesProviding
     private let cleanupService: CleanupService
     private var activeTask: Task<Void, Never>?
 
@@ -92,10 +102,12 @@ public final class UninstallerViewModel: ObservableObject {
     public init(
         scanner: any InstalledAppScanning,
         runningApps: any RunningAppsProviding,
+        runningProcesses: any RunningProcessesProviding,
         cleanupService: CleanupService
     ) {
         self.scanner = scanner
         self.runningApps = runningApps
+        self.runningProcesses = runningProcesses
         self.cleanupService = cleanupService
     }
 
@@ -144,6 +156,8 @@ public final class UninstallerViewModel: ObservableObject {
         selection = ItemSelection()
         sharedLeftovers = .none
         runningAppIDs = []
+        backgroundProcessesByApp = [:]
+        unstoppedAppIDs = []
         lockedItemIDs = []
         discoveredCount = nil
         analyzedCount = 0
@@ -190,18 +204,52 @@ public final class UninstallerViewModel: ObservableObject {
         }
     }
 
-    /// Asks a running app to quit, wherever it runs from, then refreshes which apps are open.
+    /// Stops an app, wherever it runs from, and every process that runs from inside it, such
+    /// as the agents it leaves in the background, then refreshes which apps are open.
+    ///
+    /// The app is asked to quit as the Dock does, so it can ask to save first, and its
+    /// processes are asked to end once it has. An app that doesn't quit, such as one waiting
+    /// for the user to save a document, keeps them all. With `force`, the app and its processes
+    /// are ended at once instead, losing what they haven't saved.
+    ///
+    /// - Returns: Whether the app is no longer open and nothing runs from inside it.
     @discardableResult
-    public func quit(_ app: InstalledApp) async -> Bool {
-        quittingAppIDs.insert(app.id)
-        defer { quittingAppIDs.remove(app.id) }
-        let instancesElsewhere = runningAppMatcher().instancesElsewhere(of: app)
-        var didQuit = await runningApps.quit(appAt: app.info.url)
-        for instance in instancesElsewhere {
-            didQuit = await runningApps.quit(appAt: instance) && didQuit
+    public func stop(_ app: InstalledApp, force: Bool = false) async -> Bool {
+        guard !stoppingAppIDs.contains(app.id) else { return false }
+        stoppingAppIDs.insert(app.id)
+        defer { stoppingAppIDs.remove(app.id) }
+        // Forcing ends the app with its processes. Otherwise they are only asked to end once
+        // the app has quit, which may close them itself.
+        var mayEndProcesses = true
+        if !force {
+            mayEndProcesses = await quitIfOpen(app)
+        }
+        if mayEndProcesses {
+            _ = await runningProcesses.stop(runningAppMatcher().processes(of: app), force: force)
         }
         refreshRunningApps()
-        return didQuit
+        let didStop = !isRunning(app) && backgroundProcessesByApp[app.id] == nil
+        if didStop {
+            unstoppedAppIDs.remove(app.id)
+        } else {
+            unstoppedAppIDs.insert(app.id)
+        }
+        return didStop
+    }
+
+    /// Stops an app as `stop(_:force:)` does and, once nothing of it runs, selects it and asks
+    /// to confirm uninstalling it, with anything else that is selected.
+    ///
+    /// - Returns: Whether it asks to confirm.
+    @discardableResult
+    public func stopAndUninstall(_ app: InstalledApp, force: Bool = false) async -> Bool {
+        guard await stop(app, force: force), phase == .browsing,
+              let listed = apps.first(where: { $0.id == app.id }) else { return false }
+        let items = rule.automaticItems(of: listed)
+        changeSelection(of: items) { $0.select(items) }
+        focusedAppID = listed.id
+        requestUninstall()
+        return pendingUninstall != nil
     }
 
     /// Asks the user to confirm what `uninstall()` would move to the Trash, and removes nothing.
@@ -257,8 +305,18 @@ public final class UninstallerViewModel: ObservableObject {
         runningAppIDs.contains(app.id)
     }
 
-    public func isQuitting(_ app: InstalledApp) -> Bool {
-        quittingAppIDs.contains(app.id)
+    public func isStopping(_ app: InstalledApp) -> Bool {
+        stoppingAppIDs.contains(app.id)
+    }
+
+    /// Whether the app was still open, or kept processes running, after it was last stopped.
+    public func didFailToStop(_ app: InstalledApp) -> Bool {
+        unstoppedAppIDs.contains(app.id)
+    }
+
+    /// Processes running from inside the app while it isn't open, such as its background agents.
+    public func backgroundProcesses(of app: InstalledApp) -> [RunningProcess] {
+        backgroundProcessesByApp[app.id] ?? []
     }
 
     // MARK: Selection
@@ -417,7 +475,24 @@ public final class UninstallerViewModel: ObservableObject {
     }
 
     private func runningAppMatcher() -> RunningAppMatcher {
-        RunningAppMatcher(runningApps: runningApps.runningApps(), listedApps: apps)
+        RunningAppMatcher(
+            runningApps: runningApps.runningApps(),
+            processes: runningProcesses.runningProcesses(),
+            listedApps: apps
+        )
+    }
+
+    /// Asks the app to quit, wherever it runs from, if it's open.
+    ///
+    /// - Returns: Whether it is no longer open.
+    private func quitIfOpen(_ app: InstalledApp) async -> Bool {
+        let matcher = runningAppMatcher()
+        guard matcher.isRunning(app) else { return true }
+        var didQuit = await runningApps.quit(appAt: app.info.url)
+        for instance in matcher.instancesElsewhere(of: app) {
+            didQuit = await runningApps.quit(appAt: instance) && didQuit
+        }
+        return didQuit
     }
 
     private func refreshRunningApps() {
@@ -426,5 +501,20 @@ public final class UninstallerViewModel: ObservableObject {
         let lockedItems = apps.filter(isRunning).flatMap(\.allItems)
         lockedItemIDs = Set(lockedItems.map(\.id))
         changeSelection(of: lockedItems) { $0.deselect(lockedItems) }
+
+        var background: [InstalledApp.ID: [RunningProcess]] = [:]
+        for app in apps where !isRunning(app) {
+            let processes = matcher.processes(of: app)
+            if !processes.isEmpty {
+                background[app.id] = processes
+            }
+        }
+        if background != backgroundProcessesByApp {
+            backgroundProcessesByApp = background
+        }
+        let unstopped = unstoppedAppIDs.filter { runningAppIDs.contains($0) || background[$0] != nil }
+        if unstopped != unstoppedAppIDs {
+            unstoppedAppIDs = unstopped
+        }
     }
 }

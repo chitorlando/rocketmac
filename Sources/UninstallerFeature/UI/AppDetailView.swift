@@ -11,10 +11,8 @@ struct AppDetailView: View {
         VStack(alignment: .leading, spacing: 20) {
             AppDetailHeader(app: app, theme: theme)
 
-            if viewModel.isRunning(app) {
-                RunningAppNotice(isQuitting: viewModel.isQuitting(app)) {
-                    Task { await viewModel.quit(app) }
-                }
+            if viewModel.isRunning(app) || !viewModel.backgroundProcesses(of: app).isEmpty {
+                RunningAppNotice(app: app, viewModel: viewModel)
             }
 
             Divider()
