@@ -50,21 +50,29 @@ enum AppComposition {
         ]
     }
 
-    /// Everything in the Settings window: the settings of the app itself, then what each
+    /// Everything in the Settings window: the settings of the app itself, its updates among them, then what each
     /// feature adds, in the order of the features, and last the settings features share,
     /// shown once.
-    static func makeSettings(modules: [any FeatureModule], preferences: Preferences) -> SettingsSections {
+    static func makeSettings(modules: [any FeatureModule], preferences: Preferences, updater: AppUpdater) -> SettingsSections {
         let language = SettingsItem(id: AppSettings.language.key, section: .general) {
             LanguagePicker(preferences: preferences)
         }
         let soundEffects = SettingsItem(id: SoundEffectSettings.isEnabled.key, section: .general) {
             SoundEffectsToggle(preferences: preferences)
         }
+        // Sparkle keeps this choice under its own key, not in the preferences of the app.
+        let automaticUpdateChecks = SettingsItem(id: "SUEnableAutomaticChecks", section: .general) {
+            AutomaticUpdateChecksToggle(updater: updater)
+        }
+        let updateCheck = SettingsItem(id: "updates.check", section: .general) {
+            UpdateCheckRow(updater: updater)
+        }
         // Followed by the large files and the duplicates features, neither of which owns it.
         let excludedFolders = SettingsItem(id: ScanSettings.excludedFolders.key, section: .analysis) {
             ExcludedFolderList(preferences: preferences)
         }
-        return SettingsSections(items: [language, soundEffects] + modules.flatMap { $0.settings } + [excludedFolders])
+        let general = [language, soundEffects, automaticUpdateChecks, updateCheck]
+        return SettingsSections(items: general + modules.flatMap { $0.settings } + [excludedFolders])
     }
 
     /// The monitor in the menu bar, which shares the readings of the monitor feature among
