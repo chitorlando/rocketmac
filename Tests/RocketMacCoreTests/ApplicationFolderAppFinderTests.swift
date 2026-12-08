@@ -25,6 +25,20 @@ struct ApplicationFolderAppFinderTests {
         ])
     }
 
+    @Test func leavesOutOnlyTheCopiesItIsToldTo() {
+        let reader = FolderTreeReader(tree: [
+            "/Applications": ["RocketMac.app", "Notes.app"],
+            "/Users/ana/Applications": ["RocketMac.app"]
+        ])
+        let finder = ApplicationFolderAppFinder(
+            folders: [URL(filePath: "/Applications"), URL(filePath: "/Users/ana/Applications")],
+            reader: reader,
+            excluding: [URL(filePath: "/Applications/Utilities/../RocketMac.app/")]
+        )
+
+        #expect(finder.apps().map(\.path) == ["/Applications/Notes.app", "/Users/ana/Applications/RocketMac.app"])
+    }
+
     @Test func skipsFoldersThatAreMissing() {
         let finder = ApplicationFolderAppFinder(folders: [URL(filePath: "/Nowhere")], reader: FolderTreeReader(tree: [:]))
 
