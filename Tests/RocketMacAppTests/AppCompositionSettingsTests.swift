@@ -7,13 +7,17 @@ import Testing
 @MainActor
 struct AppCompositionSettingsTests {
     private func settings(of modules: [any FeatureModule]) -> SettingsSections {
-        AppComposition.makeSettings(modules: modules, preferences: Preferences(storage: InMemoryPreferenceStorage()))
+        AppComposition.makeSettings(
+            modules: modules,
+            preferences: Preferences(storage: InMemoryPreferenceStorage()),
+            updater: AppUpdater()
+        )
     }
 
-    @Test func listsTheLanguageAndTheSoundEffectsInTheGeneralSection() {
+    @Test func listsTheLanguageTheSoundEffectsAndTheUpdatesInTheGeneralSection() {
         let general = settings(of: []).items(in: .general).map { $0.id }
 
-        #expect(general == ["AppleLanguages", "soundEffects.isEnabled"])
+        #expect(general == ["AppleLanguages", "soundEffects.isEnabled", "SUEnableAutomaticChecks", "updates.check"])
     }
 
     /// The folders left out are shared by the large files and the duplicates features, so the

@@ -7,7 +7,7 @@ import SwiftUI
 @main
 struct RocketMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var updater = AppUpdater()
+    @StateObject private var updater: AppUpdater
     @StateObject private var permissions: PermissionsViewModel = {
         let permissions = PermissionsViewModel.live()
         permissions.prepareForLaunch()
@@ -25,8 +25,10 @@ struct RocketMacApp: App {
         let preferences = AppComposition.makePreferences()
         let modules = AppComposition.makeModules(preferences: preferences)
         let menuBarMonitor = AppComposition.makeMenuBarMonitor(modules: modules)
+        let updater = AppUpdater()
         self.modules = modules
-        settings = AppComposition.makeSettings(modules: modules, preferences: preferences)
+        _updater = StateObject(wrappedValue: updater)
+        settings = AppComposition.makeSettings(modules: modules, preferences: preferences, updater: updater)
         _menuBarMonitor = StateObject(wrappedValue: menuBarMonitor)
         soundEffectPlayback = AppComposition.playSoundEffects(of: modules, menuBarMonitor: menuBarMonitor, preferences: preferences)
     }
