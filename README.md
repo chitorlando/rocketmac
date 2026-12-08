@@ -102,6 +102,9 @@ paso, permisos opcionales y qué hacer si macOS bloquea la apertura o no aparece
   cuanto se publica una versión ni cada vez que abres la app.
 - Para comprobarlo en cualquier momento, usa **RocketMac → Buscar actualizaciones…**
   en la barra de menús de macOS; en inglés, **Check for Updates…**.
+- En **RocketMac → Ajustes… (⌘,) → General** puedes activar o desactivar la búsqueda
+  automática, ver tu versión y cuándo se buscó por última vez, y buscar al momento con
+  **Buscar ahora**.
 - Cuando haya una versión nueva, revisa sus novedades y acepta la instalación.
   Sparkle descarga, verifica y reemplaza la app, y la reinicia. **No hace falta volver
   a descargar el DMG ni borrar la versión anterior.**

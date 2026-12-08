@@ -12,6 +12,28 @@
         }
       }
     },
+    "About once a day, while RocketMac is open and connected to the internet." : {
+      "comment" : "Note under the setting that looks for new versions of RocketMac by itself.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más o menos una vez al día, mientras RocketMac está abierta y hay conexión a internet."
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "comment" : "Button of the Settings window that looks for a new version of RocketMac at once.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar ahora"
+          }
+        }
+      }
+    },
     "Check for Updates…" : {
       "comment" : "Application menu command to check for a new version.",
       "localizations" : {
@@ -19,6 +41,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar actualizaciones…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically" : {
+      "comment" : "Setting of the app: whether it looks for a new version of RocketMac by itself.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar actualizaciones automáticamente"
           }
         }
       }
@@ -56,6 +89,17 @@
         }
       }
     },
+    "Last checked %@." : {
+      "comment" : "Note under the version of the app in the Settings window. The argument is the date and time RocketMac last looked for a new version.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última búsqueda: %@."
+          }
+        }
+      }
+    },
     "No folders are excluded." : {
       "comment" : "Shown in place of the list of excluded folders while it is empty.",
       "localizations" : {
@@ -85,6 +129,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permisos…"
+          }
+        }
+      }
+    },
+    "RocketMac hasn’t looked for updates yet." : {
+      "comment" : "Note under the version of the app in the Settings window, before RocketMac has ever looked for a new version.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RocketMac aún no ha buscado actualizaciones."
           }
         }
       }
