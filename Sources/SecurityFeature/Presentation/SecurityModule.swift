@@ -31,6 +31,11 @@ public final class SecurityModule: FeatureModule {
 
 public extension SecurityModule {
     /// Module that reads this Mac's real settings, apps, launchd folders and privacy databases.
+    ///
+    /// The copy of RocketMac that runs the review is left out of the apps it checks. It's
+    /// distributed with a self-signed certificate, without Apple's notarization, so it would
+    /// always come up as an unverified developer, about which nothing can be done from here.
+    /// Any other copy of RocketMac is checked like every app.
     static func live() -> SecurityModule {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let reader = LocalDirectoryReader()
@@ -40,7 +45,8 @@ public extension SecurityModule {
             protections: ProtectionReader(),
             appFinder: ApplicationFolderAppFinder(
                 folders: [URL(filePath: "/Applications"), home.appending(path: "Applications")],
-                reader: reader
+                reader: reader,
+                excluding: [Bundle.main.bundleURL]
             ),
             signatureChecker: AppSignatureChecker(inspector: inspector, gatekeeper: SystemPolicyGatekeeper()),
             persistence: PersistenceScanner(
