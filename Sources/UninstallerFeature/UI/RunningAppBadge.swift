@@ -8,6 +8,6 @@ struct RunningAppBadge: View {
             Text("Open", bundle: .module, comment: "Badge on an app that is currently running."),
             color: .green
         )
-        .help(Text("Quit this app to uninstall it.", bundle: .module, comment: "Tooltip of the badge on a running app."))
+        .help(Text("Stop this app to uninstall it.", bundle: .module, comment: "Tooltip of the badge on a running app."))
     }
 }

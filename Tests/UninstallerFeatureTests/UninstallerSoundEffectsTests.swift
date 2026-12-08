@@ -33,6 +33,7 @@ struct UninstallerSoundEffectsTests {
         let viewModel = UninstallerViewModel(
             scanner: StubAppScanner(events: [.discovered(count: 1), .analyzed(zoom)]),
             runningApps: FakeRunningApps(),
+            runningProcesses: FakeRunningApps(),
             cleanupService: CleanupService(remover: RecordingRemover())
         )
         let recorder = SoundEffectRecorder(UninstallerModule(viewModel: viewModel).soundEffects)

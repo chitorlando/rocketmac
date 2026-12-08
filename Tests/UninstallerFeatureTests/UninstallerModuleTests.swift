@@ -9,6 +9,7 @@ struct UninstallerModuleTests {
         let viewModel = UninstallerViewModel(
             scanner: StubAppScanner(events: []),
             runningApps: FakeRunningApps(),
+            runningProcesses: FakeRunningApps(),
             cleanupService: CleanupService(remover: RecordingRemover())
         )
         return UninstallerModule(viewModel: viewModel)

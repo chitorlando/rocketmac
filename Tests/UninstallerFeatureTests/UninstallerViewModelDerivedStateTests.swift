@@ -18,6 +18,7 @@ struct UninstallerViewModelDerivedStateTests {
         let viewModel = UninstallerViewModel(
             scanner: StubAppScanner(events: [.discovered(count: apps.count)] + apps.map { .analyzed($0) }),
             runningApps: runningApps,
+            runningProcesses: runningApps,
             cleanupService: CleanupService(remover: RecordingRemover())
         )
         await viewModel.startLoading().value
@@ -104,13 +105,13 @@ struct UninstallerViewModelDerivedStateTests {
         #expect(viewModel.allSelectionState == .all)
     }
 
-    @Test func selectionFollowsAnAppThatQuits() async {
+    @Test func selectionFollowsAnAppThatStops() async {
         let viewModel = await loadedViewModel(runningApps: FakeRunningApps(running: [zoom.info.url]))
         viewModel.toggleAll()
         #expect(viewModel.selectedItems == [notes.bundle])
         #expect(viewModel.allSelectionState == .all)
 
-        await viewModel.quit(zoom)
+        await viewModel.stop(zoom)
         #expect(viewModel.allSelectionState == .some)
 
         viewModel.toggle(zoom)

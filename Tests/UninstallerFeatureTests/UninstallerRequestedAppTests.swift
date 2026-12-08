@@ -14,6 +14,7 @@ struct UninstallerRequestedAppTests {
         UninstallerViewModel(
             scanner: scanner,
             runningApps: FakeRunningApps(),
+            runningProcesses: FakeRunningApps(),
             cleanupService: CleanupService(remover: RecordingRemover())
         )
     }

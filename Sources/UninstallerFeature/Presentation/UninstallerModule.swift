@@ -69,6 +69,7 @@ public extension UninstallerModule {
         let viewModel = UninstallerViewModel(
             scanner: scanner,
             runningApps: WorkspaceRunningApps(),
+            runningProcesses: UserRunningProcesses(),
             cleanupService: CleanupService(remover: FallbackItemRemover.trashWithFinderFallback)
         )
         return UninstallerModule(viewModel: viewModel)

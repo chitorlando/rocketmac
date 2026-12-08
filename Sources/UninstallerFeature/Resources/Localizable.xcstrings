@@ -42,6 +42,47 @@
         }
       }
     },
+    "%lld processes of this app are running in the background. Stop them so they don’t keep running after you uninstall the app." : {
+      "comment" : "Notice shown on the details of an app that isn’t open but has processes running in the background, such as helpers or agents. The argument is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld process of this app is running in the background. Stop it so it doesn’t keep running after you uninstall the app."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld processes of this app are running in the background. Stop them so they don’t keep running after you uninstall the app."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld proceso de esta app se está ejecutando en segundo plano. Detenlo para que no siga ejecutándose después de desinstalar la app."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld procesos de esta app se están ejecutando en segundo plano. Detenlos para que no sigan ejecutándose después de desinstalar la app."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Analyzing installed apps…" : {
       "comment" : "Status shown while the installed apps are measured.",
       "localizations" : {
@@ -60,6 +101,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otra copia instalada de esta app también usa este elemento, por eso no se marca automáticamente. Márcalo solo si vas a eliminar todas las copias."
+          }
+        }
+      }
+    },
+    "Any changes you haven’t saved in this app will be lost." : {
+      "comment" : "Message of the dialog that asks before forcing an app and its background processes to stop.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se perderán los cambios que no hayas guardado en esta app."
           }
         }
       }
@@ -104,6 +156,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contenedores"
+          }
+        }
+      }
+    },
+    "Force %@ to stop?" : {
+      "comment" : "Title of the dialog that asks before forcing an app and its background processes to stop. The argument is the name of the app.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Forzar la detención de %@?"
+          }
+        }
+      }
+    },
+    "Force Stop" : {
+      "comment" : "Button that ends an app and its background processes at once, losing what they haven’t saved. It’s offered when they didn’t stop when asked.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forzar detención"
+          }
+        }
+      }
+    },
+    "Force Stop and Uninstall" : {
+      "comment" : "Button that ends an app and its background processes at once, losing what they haven’t saved, then asks to confirm uninstalling it. It’s offered when they didn’t stop when asked.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forzar detención y desinstalar"
           }
         }
       }
@@ -248,28 +333,6 @@
         }
       }
     },
-    "Quit App" : {
-      "comment" : "Button that asks a running app to quit.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salir de la app"
-          }
-        }
-      }
-    },
-    "Quit this app to uninstall it." : {
-      "comment" : "Tooltip of the badge on a running app.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cierra esta app para desinstalarla."
-          }
-        }
-      }
-    },
     "Remove apps completely, together with the preferences, caches and support files they leave behind." : {
       "comment" : "Introduction of the uninstaller feature.",
       "localizations" : {
@@ -277,6 +340,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elimina apps por completo, junto con las preferencias, cachés y archivos de soporte que dejan atrás."
+          }
+        }
+      }
+    },
+    "Running in the background" : {
+      "comment" : "Accessibility label of the badge on an app that isn’t open but has processes running in the background.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutándose en segundo plano"
           }
         }
       }
@@ -369,6 +443,28 @@
         }
       }
     },
+    "Some processes of this app are running in the background." : {
+      "comment" : "Tooltip of the badge on an app that isn’t open but has processes running in the background.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos procesos de esta app se están ejecutando en segundo plano."
+          }
+        }
+      }
+    },
+    "Some processes of this app are still running, or started again. You can force them to stop, or uninstall the app anyway." : {
+      "comment" : "Notice shown on the details of an app that isn’t open, when some of its background processes are still running after RocketMac asked them to stop.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos procesos de esta app siguen ejecutándose o volvieron a iniciarse. Puedes forzar su detención o desinstalar la app de todos modos."
+          }
+        }
+      }
+    },
     "Sort by" : {
       "comment" : "Label of the menu that changes the order of the app list.",
       "localizations" : {
@@ -376,6 +472,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordenar por"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "comment" : "Button that stops a running app and the processes it runs in the background.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener"
+          }
+        }
+      }
+    },
+    "Stop and Uninstall" : {
+      "comment" : "Button that stops a running app and the processes it runs in the background, then asks to confirm uninstalling it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener y desinstalar"
+          }
+        }
+      }
+    },
+    "Stop this app to uninstall it." : {
+      "comment" : "Tooltip of the badge on a running app.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detén esta app para desinstalarla."
+          }
+        }
+      }
+    },
+    "Stopping…" : {
+      "comment" : "Shown while RocketMac waits for an app and its background processes to stop.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deteniendo…"
           }
         }
       }
@@ -402,13 +542,24 @@
         }
       }
     },
-    "This app is open. Quit it to uninstall it." : {
+    "This app didn’t stop. It may be waiting for you, for example to save a document. If you force it to stop, the changes you haven’t saved are lost." : {
+      "comment" : "Notice shown on the details of an app that is still open after RocketMac asked it to stop.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app no se detuvo. Puede que esté esperándote, por ejemplo para que guardes un documento. Si fuerzas su detención, se pierden los cambios que no hayas guardado."
+          }
+        }
+      }
+    },
+    "This app is open. Stop it to uninstall it." : {
       "comment" : "Notice shown on the details of a running app.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta app está abierta. Ciérrala para desinstalarla."
+            "value" : "Esta app está abierta. Detenla para desinstalarla."
           }
         }
       }

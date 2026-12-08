@@ -69,16 +69,27 @@ struct StubAppScanner: InstalledAppScanning {
     }
 }
 
-/// Running apps kept in memory; quitting succeeds unless told otherwise.
+/// Running apps and processes kept in memory; quitting and stopping succeed unless told otherwise.
 ///
 /// The apps of `running` run from their own bundle. `runningElsewhere` has the ones that
-/// don't, such as those the system runs from a random path.
+/// don't, such as those the system runs from a random path. `processes` are the processes of
+/// the user. As on a Mac, an app quits with its main process, the one in `Contents/MacOS`, and
+/// that process ends when the app quits.
 @MainActor
-final class FakeRunningApps: RunningAppsProviding {
+final class FakeRunningApps: RunningAppsProviding, RunningProcessesProviding {
+    /// What a call to `stop(_:force:)` asked for.
+    struct StopRequest: Equatable {
+        let processes: [RunningProcess]
+        let force: Bool
+    }
+
     var running: Set<URL>
     var runningElsewhere: [RunningApp] = []
+    var processes: [RunningProcess] = []
     var quitSucceeds = true
+    var stopSucceeds = true
     private(set) var quitRequests: [URL] = []
+    private(set) var stopRequests: [StopRequest] = []
 
     init(running: Set<URL> = []) {
         self.running = Set(running.map(\.standardizedFileURL))
@@ -93,6 +104,25 @@ final class FakeRunningApps: RunningAppsProviding {
         guard quitSucceeds else { return false }
         running.remove(url.standardizedFileURL)
         runningElsewhere.removeAll { $0.url == url }
+        processes.removeAll { Self.isMainProcess($0, of: url) }
         return true
+    }
+
+    func runningProcesses() -> [RunningProcess] {
+        processes
+    }
+
+    func stop(_ stopped: [RunningProcess], force: Bool) async -> Bool {
+        stopRequests.append(StopRequest(processes: stopped, force: force))
+        guard stopSucceeds else { return false }
+        processes.removeAll { stopped.contains($0) }
+        running = running.filter { app in !stopped.contains { Self.isMainProcess($0, of: app) } }
+        runningElsewhere.removeAll { app in stopped.contains { Self.isMainProcess($0, of: app.url) } }
+        return true
+    }
+
+    private static func isMainProcess(_ process: RunningProcess, of app: URL) -> Bool {
+        process.executableURL.deletingLastPathComponent().path
+            == app.standardizedFileURL.appending(path: "Contents/MacOS").path
     }
 }
