@@ -13,17 +13,22 @@ public struct UninstallPlan: Equatable, Sendable {
     public let systemLeftovers: [Leftover]
     /// Apps to remove from Privacy & Security before they go to the Trash.
     public let privacyResets: [AppBundleInfo]
+    /// The app bundles among `userItems`, which go in the administrator batch when the user
+    /// can't move them.
+    public let appBundles: [CleanableItem]
 
     public init(
         userItems: [CleanableItem],
         userLaunchJobs: [Leftover] = [],
         systemLeftovers: [Leftover] = [],
-        privacyResets: [AppBundleInfo] = []
+        privacyResets: [AppBundleInfo] = [],
+        appBundles: [CleanableItem] = []
     ) {
         self.userItems = userItems
         self.userLaunchJobs = userLaunchJobs
         self.systemLeftovers = systemLeftovers
         self.privacyResets = privacyResets
+        self.appBundles = appBundles
     }
 
     /// Sorts the selected items of the listed apps by who can remove them.
@@ -34,6 +39,7 @@ public struct UninstallPlan: Equatable, Sendable {
         for leftover in apps.flatMap(\.leftovers) {
             leftovers[leftover.item.url] = leftover
         }
+        let bundleURLs = Set(apps.map(\.bundle.url))
         var userItems: [CleanableItem] = []
         var userLaunchJobs: [Leftover] = []
         var systemLeftovers: [Leftover] = []
@@ -52,7 +58,8 @@ public struct UninstallPlan: Equatable, Sendable {
             userItems: userItems,
             userLaunchJobs: userLaunchJobs,
             systemLeftovers: systemLeftovers,
-            privacyResets: privacyResets
+            privacyResets: privacyResets,
+            appBundles: userItems.filter { bundleURLs.contains($0.url) }
         )
     }
 

@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ %@" : {
-      "comment" : "Message of the dialog that asks before uninstalling, when some items are in system folders. The first argument says what goes to the Trash, the second that the password will be asked for.",
+      "comment" : "Message of the dialog that asks before uninstalling, when some items need the administrator password. The first argument says what goes to the Trash, the second that the password will be asked for.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -858,8 +858,8 @@
         }
       }
     },
-    "You’ll be asked for your administrator password to move %lld items from system folders." : {
-      "comment" : "Part of the message of the dialog that asks before uninstalling, when some items are in folders shared by every user. The argument is how many.",
+    "You’ll be asked for your administrator password once to move %lld items." : {
+      "comment" : "Part of the message of the dialog that asks before uninstalling, when some items need the administrator password, such as files in folders shared by every user or an app owned by the system. The argument is how many.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -867,13 +867,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You’ll be asked for your administrator password to move %lld item from system folders."
+                  "value" : "You’ll be asked for your administrator password once to move %lld item."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "You’ll be asked for your administrator password to move %lld items from system folders."
+                  "value" : "You’ll be asked for your administrator password once to move %lld items."
                 }
               }
             }
@@ -885,13 +885,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se te pedirá tu contraseña de administrador para mover %lld elemento de las carpetas del sistema."
+                  "value" : "Se te pedirá tu contraseña de administrador una sola vez para mover %lld elemento."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se te pedirá tu contraseña de administrador para mover %lld elementos de las carpetas del sistema."
+                  "value" : "Se te pedirá tu contraseña de administrador una sola vez para mover %lld elementos."
                 }
               }
             }

@@ -384,7 +384,7 @@ struct UninstallerViewModelTests {
         viewModel.toggle(hub)
         viewModel.requestUninstall()
 
-        #expect(viewModel.pendingUninstall == UninstallConfirmation(appNames: ["Hub"], leftoverCount: 1, size: 15, systemItemCount: 1))
+        #expect(viewModel.pendingUninstall == UninstallConfirmation(appNames: ["Hub"], leftoverCount: 1, size: 15, administratorItemCount: 1))
     }
 
     // MARK: Privacy & Security

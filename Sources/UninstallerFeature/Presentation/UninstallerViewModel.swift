@@ -269,7 +269,7 @@ public final class UninstallerViewModel: ObservableObject {
             appNames: apps.map(\.info.name),
             leftoverCount: items.count { !bundleIDs.contains($0.id) },
             size: items.totalSize,
-            systemItemCount: UninstallPlan(items: items, of: self.apps).systemLeftovers.count
+            administratorItemCount: uninstaller.administratorItemCount(in: UninstallPlan(items: items, of: self.apps))
         )
     }
 

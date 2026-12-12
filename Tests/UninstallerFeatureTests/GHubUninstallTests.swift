@@ -126,4 +126,61 @@ struct GHubUninstallTests {
         #expect(report.unresetPrivacyAppNames == ["lghub"])
         #expect(report.cleanup.removedCount == 1)
     }
+
+    // MARK: An app owned by root
+
+    private func rootOwnedUninstall(
+        privileged: (SpyCommandRunner) -> SpyPrivilegedCommandRunner = { SpyPrivilegedCommandRunner(watching: $0) }
+    ) async throws -> (UninstallReport, TestUninstaller, RecordingRemover) {
+        let app = try #require(await fixture.scannedGHub())
+        let items = AppSelectionRule(shared: .none).automaticItems(of: app)
+        let plan = UninstallPlan(items: items, of: [app], privacyResets: [app.info])
+        let commands = SpyCommandRunner()
+        let remover = RecordingRemover()
+        let uninstaller = TestUninstaller(
+            remover: remover,
+            privileged: privileged(commands),
+            commands: commands,
+            movability: FakeMovability(immovable: [fixture.ghub.url])
+        )
+        #expect(uninstaller.service.administratorItemCount(in: plan) == 6)
+        return (await uninstaller.service.uninstall(plan), uninstaller, remover)
+    }
+
+    @Test func movesARootOwnedAppWithItsLeftoversInTheSameBatch() async throws {
+        let (report, uninstaller, remover) = try await rootOwnedUninstall()
+
+        let batches = await uninstaller.privileged.batches
+        #expect(batches.count == 1)
+        let lines = await uninstaller.privileged.commandLines
+        #expect(lines.prefix(2).sorted() == [
+            "/bin/launchctl bootout gui/501/com.logi.ghub",
+            "/bin/launchctl bootout system/com.logi.ghub.updater"
+        ])
+        #expect(lines.contains("/bin/mv /Applications/lghub.app \(trash)/lghub.app"))
+        #expect(lines.contains("/bin/mv '/Library/Application Support/Logi' \(trash)/Logi"))
+        #expect(lines.last?.contains("\(trash)/lghub.app") == true)
+        #expect(lines.last?.hasPrefix("/usr/sbin/chown -R -P 501:20 ") == true)
+        #expect(remover.removed.isEmpty)
+        #expect(report.cleanup.removedCount == 6)
+        #expect(report.cleanup.failures.isEmpty)
+    }
+
+    @Test func resetsThePrivacyPermissionsBeforeTheBatchMovesTheApp() async throws {
+        let (_, uninstaller, _) = try await rootOwnedUninstall()
+
+        #expect(await uninstaller.privileged.userCommandsBeforeBatches == [["/usr/bin/tccutil reset All com.logi.ghub"]])
+    }
+
+    @Test func leavesARootOwnedAppInPlaceWhenThePasswordPromptIsDismissed() async throws {
+        let (report, _, remover) = try await rootOwnedUninstall { _ in
+            SpyPrivilegedCommandRunner(throwing: PrivilegedCommandError.authorizationCancelled)
+        }
+
+        #expect(remover.removed.isEmpty)
+        #expect(report.cleanup.removedCount == 0)
+        let app = try #require(report.cleanup.failures.first { $0.item.url == fixture.ghub.url })
+        #expect(app.kind == .authorizationCancelled)
+        #expect(report.cleanup.failures.count == 6)
+    }
 }

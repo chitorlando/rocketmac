@@ -58,8 +58,9 @@ public extension UninstallerModule {
     static func live() -> UninstallerModule {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let systemLocations = LeftoverCatalog.systemLocations()
+        let applicationFolders = [URL(filePath: "/Applications"), home.appending(path: "Applications")]
         let scanner = InstalledAppScanner(
-            applicationFolders: [URL(filePath: "/Applications"), home.appending(path: "Applications")],
+            applicationFolders: applicationFolders,
             locator: FileSystemAppLocator(),
             infoReader: InfoPlistReader(),
             leftoverLocations: LeftoverCatalog.userLocations(home: home) + systemLocations,
@@ -76,7 +77,9 @@ public extension UninstallerModule {
                 systemMover: PrivilegedTrashMover(),
                 commandRunner: CommandRunner(),
                 privacy: PrivacyPermissionResetter(),
-                policy: SystemLeftoverPolicy(locations: systemLocations)
+                policy: SystemLeftoverPolicy(locations: systemLocations),
+                bundlePolicy: AppBundlePolicy(applicationFolders: applicationFolders),
+                movability: FileSystemMovabilityChecker()
             )
         )
         return UninstallerModule(viewModel: viewModel)

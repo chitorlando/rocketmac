@@ -139,15 +139,25 @@ final class FakeRunningApps: RunningAppsProviding, RunningProcessesProviding {
 actor SpyPrivilegedCommandRunner: PrivilegedCommandRunning {
     private let outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])?
     private let error: (any Error)?
+    /// Commands run as the user, to tell which had run when each batch ran.
+    private let userCommands: SpyCommandRunner?
     private(set) var batches: [[[ShellCommand]]] = []
+    /// The user's commands that had run when each batch ran.
+    private(set) var userCommandsBeforeBatches: [[String]] = []
 
-    init(outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])? = nil, throwing error: (any Error)? = nil) {
+    init(
+        outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])? = nil,
+        throwing error: (any Error)? = nil,
+        watching userCommands: SpyCommandRunner? = nil
+    ) {
         self.outcomes = outcomes
         self.error = error
+        self.userCommands = userCommands
     }
 
     func run(_ jobs: [[ShellCommand]]) async throws -> [PrivilegedJobOutcome] {
         batches.append(jobs)
+        userCommandsBeforeBatches.append(await userCommands?.commandLines ?? [])
         if let error { throw error }
         return outcomes?(jobs) ?? Array(repeating: .succeeded, count: jobs.count)
     }
@@ -177,6 +187,13 @@ actor SpyCommandRunner: CommandRunning {
     }
 }
 
+/// Tells the user can move anything but the listed items, such as an app owned by root.
+struct FakeMovability: ItemMovabilityChecking {
+    var immovable: Set<URL> = []
+
+    func userCanMove(_ url: URL) -> Bool { !immovable.contains(url) }
+}
+
 /// Puts every item in one Trash folder of the startup disk, as on a Mac whose home folder is
 /// on another disk.
 struct FakeTrashFolders: TrashFolderLocating {
@@ -197,6 +214,8 @@ struct TestUninstaller {
     var systemLocations = LeftoverCatalog.systemLocations()
     var bundles = FakeDirectoryReader(tree: [:])
     var helperInfos = FakeAppInfoReader(infos: [:])
+    var applicationFolders = [URL(filePath: "/Applications"), URL(filePath: "/Users/tester/Applications")]
+    var movability = FakeMovability()
 
     var service: UninstallService {
         UninstallService(
@@ -213,6 +232,8 @@ struct TestUninstaller {
                 helpers: EmbeddedHelperFinder(reader: bundles, infoReader: helperInfos)
             ),
             policy: SystemLeftoverPolicy(locations: systemLocations),
+            bundlePolicy: AppBundlePolicy(applicationFolders: applicationFolders),
+            movability: movability,
             userID: Self.userID
         )
     }
