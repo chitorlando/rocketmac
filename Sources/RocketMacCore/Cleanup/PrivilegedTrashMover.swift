@@ -6,7 +6,7 @@ import Foundation
 /// Every item is moved, never deleted, and then handed to the user, so it can be put back or
 /// emptied from Finder like anything else in the Trash. Jobs that must run first, such as
 /// unloading a launchd job, go in the same batch, so the password is asked for once.
-public struct PrivilegedTrashMover: Sendable {
+public struct PrivilegedTrashMover: PrivilegedTrashMoving {
     private let runner: any PrivilegedCommandRunning
     private let trashFolders: any TrashFolderLocating
     private let reader: any DirectoryReading

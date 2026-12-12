@@ -54,14 +54,15 @@ public extension UninstallerModule {
     /// RocketMac's own bundle identifier, so it never offers to uninstall itself.
     static let ownBundleIdentifier = "io.github.rocketmac"
 
-    /// Module wired to the apps and Library of the current user.
+    /// Module wired to the apps of the current user, their Library and the system folders.
     static func live() -> UninstallerModule {
         let home = FileManager.default.homeDirectoryForCurrentUser
+        let systemLocations = LeftoverCatalog.systemLocations()
         let scanner = InstalledAppScanner(
             applicationFolders: [URL(filePath: "/Applications"), home.appending(path: "Applications")],
             locator: FileSystemAppLocator(),
             infoReader: InfoPlistReader(),
-            leftoverLocations: LeftoverCatalog.userLocations(home: home),
+            leftoverLocations: LeftoverCatalog.userLocations(home: home) + systemLocations,
             reader: LocalDirectoryReader(),
             sizer: AllocatedSizeCalculator(),
             excludedBundleIDs: [ownBundleIdentifier]
@@ -70,7 +71,12 @@ public extension UninstallerModule {
             scanner: scanner,
             runningApps: WorkspaceRunningApps(),
             runningProcesses: UserRunningProcesses(),
-            cleanupService: CleanupService(remover: FallbackItemRemover.trashWithFinderFallback)
+            uninstaller: UninstallService(
+                cleanupService: CleanupService(remover: FallbackItemRemover.trashWithFinderFallback),
+                systemMover: PrivilegedTrashMover(),
+                commandRunner: CommandRunner(),
+                policy: SystemLeftoverPolicy(locations: systemLocations)
+            )
         )
         return UninstallerModule(viewModel: viewModel)
     }

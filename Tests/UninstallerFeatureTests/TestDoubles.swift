@@ -133,3 +133,80 @@ final class FakeRunningApps: RunningAppsProviding, RunningProcessesProviding {
             == app.standardizedFileURL.appending(path: "Contents/MacOS").path
     }
 }
+
+/// Records every batch it is asked to run, so no test ever asks for a password. It answers
+/// with the configured outcomes, success for every job by default, or fails the whole batch.
+actor SpyPrivilegedCommandRunner: PrivilegedCommandRunning {
+    private let outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])?
+    private let error: (any Error)?
+    private(set) var batches: [[[ShellCommand]]] = []
+
+    init(outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])? = nil, throwing error: (any Error)? = nil) {
+        self.outcomes = outcomes
+        self.error = error
+    }
+
+    func run(_ jobs: [[ShellCommand]]) async throws -> [PrivilegedJobOutcome] {
+        batches.append(jobs)
+        if let error { throw error }
+        return outcomes?(jobs) ?? Array(repeating: .succeeded, count: jobs.count)
+    }
+
+    /// Every command of every batch, in order.
+    var commandLines: [String] {
+        batches.joined().joined().map(\.commandLine)
+    }
+}
+
+/// Records every command it is asked to run instead of running it, so no test ever runs
+/// `launchctl` or `tccutil`. The commands whose executable is listed fail.
+actor SpyCommandRunner: CommandRunning {
+    private let failing: Set<String>
+    private(set) var commandLines: [String] = []
+
+    init(failing: Set<String> = []) {
+        self.failing = failing
+    }
+
+    func run(_ executable: URL, arguments: [String]) async throws -> String {
+        commandLines.append(([executable.path] + arguments).map(\.shellQuoted).joined(separator: " "))
+        if failing.contains(executable.path) {
+            throw CommandFailure(status: 1, message: "\(executable.lastPathComponent) failed")
+        }
+        return ""
+    }
+}
+
+/// Puts every item in one Trash folder of the startup disk, as on a Mac whose home folder is
+/// on another disk.
+struct FakeTrashFolders: TrashFolderLocating {
+    var folder = URL(filePath: "/System/Volumes/Data/.Trashes/501")
+
+    func trashFolder(forItemAt url: URL) -> URL? { folder }
+}
+
+/// The uninstaller with every system tool replaced: user items go to `remover`, administrator
+/// batches to `privileged`, and `launchctl` or `tccutil` to `commands`.
+struct TestUninstaller {
+    static let userID: UInt32 = 501
+
+    let remover: any ItemRemoving
+    var privileged = SpyPrivilegedCommandRunner()
+    var commands = SpyCommandRunner()
+    var systemLocations = LeftoverCatalog.systemLocations()
+
+    var service: UninstallService {
+        UninstallService(
+            cleanupService: CleanupService(remover: remover),
+            systemMover: PrivilegedTrashMover(
+                runner: privileged,
+                trashFolders: FakeTrashFolders(),
+                reader: FakeDirectoryReader(tree: [:]),
+                owner: FileOwner(userID: Self.userID, groupID: 20)
+            ),
+            commandRunner: commands,
+            policy: SystemLeftoverPolicy(locations: systemLocations),
+            userID: Self.userID
+        )
+    }
+}

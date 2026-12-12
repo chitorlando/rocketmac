@@ -76,7 +76,7 @@ public final class UninstallerViewModel: ObservableObject {
     private let scanner: any InstalledAppScanning
     private let runningApps: any RunningAppsProviding
     private let runningProcesses: any RunningProcessesProviding
-    private let cleanupService: CleanupService
+    private let uninstaller: any Uninstalling
     private var activeTask: Task<Void, Never>?
 
     // Derived state kept between reads. Every change re-renders all the views that observe
@@ -103,12 +103,12 @@ public final class UninstallerViewModel: ObservableObject {
         scanner: any InstalledAppScanning,
         runningApps: any RunningAppsProviding,
         runningProcesses: any RunningProcessesProviding,
-        cleanupService: CleanupService
+        uninstaller: any Uninstalling
     ) {
         self.scanner = scanner
         self.runningApps = runningApps
         self.runningProcesses = runningProcesses
-        self.cleanupService = cleanupService
+        self.uninstaller = uninstaller
     }
 
     // MARK: Derived state
@@ -265,7 +265,8 @@ public final class UninstallerViewModel: ObservableObject {
         pendingUninstall = UninstallConfirmation(
             appNames: apps.map(\.info.name),
             leftoverCount: items.count { !bundleIDs.contains($0.id) },
-            size: items.totalSize
+            size: items.totalSize,
+            systemItemCount: UninstallPlan(items: items, of: self.apps).systemLeftovers.count
         )
     }
 
@@ -275,7 +276,8 @@ public final class UninstallerViewModel: ObservableObject {
     }
 
     /// Moves the selected items of apps that are not running to the Trash, once the user
-    /// confirmed it (see `requestUninstall()`).
+    /// confirmed it (see `requestUninstall()`). Items in folders shared by every user are
+    /// moved behind one administrator password prompt.
     @discardableResult
     public func uninstall() -> Task<Void, Never>? {
         if pendingUninstall != nil { pendingUninstall = nil }
@@ -284,8 +286,9 @@ public final class UninstallerViewModel: ObservableObject {
         let items = selectedItems
         guard !items.isEmpty else { return nil }
         phase = .uninstalling
+        let plan = UninstallPlan(items: items, of: apps)
         let task = Task {
-            let report = await cleanupService.clean(items)
+            let report = await uninstaller.uninstall(plan)
             guard !Task.isCancelled else { return }
             phase = .finished(report)
         }

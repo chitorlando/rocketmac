@@ -7,10 +7,14 @@ public struct UninstallConfirmation: Equatable, Sendable {
     public let leftoverCount: Int
     /// Space all the items take up.
     public let size: Int64
+    /// How many of the leftovers are in folders shared by every user, which need the
+    /// administrator password.
+    public let systemItemCount: Int
 
-    public init(appNames: [String], leftoverCount: Int, size: Int64) {
+    public init(appNames: [String], leftoverCount: Int, size: Int64, systemItemCount: Int = 0) {
         self.appNames = appNames
         self.leftoverCount = leftoverCount
         self.size = size
+        self.systemItemCount = systemItemCount
     }
 }

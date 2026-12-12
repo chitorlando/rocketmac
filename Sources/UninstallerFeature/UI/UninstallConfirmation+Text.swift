@@ -28,8 +28,26 @@ extension UninstallConfirmation {
         )
     }
 
-    /// What goes to the Trash with the apps, the space it all takes up, and that it can be put back.
+    /// What goes to the Trash with the apps, the space it all takes up, that it can be put back
+    /// and, when some of it is in system folders, that the password will be asked for.
     var message: Text {
+        guard systemItemCount > 0 else { return contentsMessage }
+        return Text(
+            "\(contentsMessage) \(passwordMessage)",
+            bundle: .module,
+            comment: "Message of the dialog that asks before uninstalling, when some items are in system folders. The first argument says what goes to the Trash, the second that the password will be asked for."
+        )
+    }
+
+    private var passwordMessage: Text {
+        Text(
+            "You’ll be asked for your administrator password to move \(systemItemCount) items from system folders.",
+            bundle: .module,
+            comment: "Part of the message of the dialog that asks before uninstalling, when some items are in folders shared by every user. The argument is how many."
+        )
+    }
+
+    private var contentsMessage: Text {
         guard !appNames.isEmpty, leftoverCount > 0 else {
             return Text(
                 "That’s \(size.formattedByteCount) in all. You can put everything back from the Trash.",

@@ -31,7 +31,8 @@ public struct CleanupReport: Equatable, Sendable {
         failures += other.failures
     }
 
-    mutating func recordFailure(_ item: CleanableItem, error: any Error) {
+    /// Records that `item` couldn't be moved to the Trash, and why.
+    public mutating func recordFailure(_ item: CleanableItem, error: any Error) {
         failures.append(CleanupFailure(
             item: item,
             kind: CleanupFailureClassifier.kind(of: error),
