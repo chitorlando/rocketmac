@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>RocketMac 1.3.0</title>
+<body><h1>RocketMac 1.3.0</h1>
+<p>El Desinstalador encuentra ahora lo que las apps dejan en las carpetas del sistema y en las de su fabricante, y lo quita todo con una sola petición de contraseña.</p>
+<h2>Novedades</h2>
+<ul>
+  <li><strong>Carpetas del sistema.</strong> Además de tu Biblioteca, el Desinstalador revisa <code>/Library</code> (Application Support, Caches, Preferences, LaunchAgents, LaunchDaemons, PrivilegedHelperTools y Logs) y los recibos de instalación. Allí solo marca lo que pertenece a la app sin duda: por su identificador o por un proceso de arranque que la ejecuta. Aparece en su propia sección, «Carpetas del sistema (necesita tu contraseña)».</li>
+  <li><strong>Carpetas del fabricante.</strong> Muchas apps guardan sus datos dentro de una carpeta de su empresa, como <code>Logi/LGHUB</code>. El Desinstalador entra en ellas y ofrece solo lo de esa app. Si tienes otra app del mismo fabricante, sus archivos no se tocan. Las que encuentra dentro de tu Biblioteca aparecen sin marcar, para que decidas tú.</li>
+  <li><strong>Una sola contraseña.</strong> Detiene los procesos de arranque de la app y mueve a la Papelera todo lo que pide permisos de administrador, incluida la propia app si la instaló el sistema, con una única petición de contraseña. Nada se borra de forma permanente: va a la Papelera de su disco. Si cancelas, esos elementos se quedan donde estaban y RocketMac te lo dice.</li>
+  <li><strong>Privacidad y seguridad.</strong> Antes de mover la app a la Papelera, la quita de los permisos que le diste, como Accesibilidad o Monitorización de entrada. macOS solo lo permite mientras la app sigue instalada. Si no se puede, RocketMac te explica cómo quitarla a mano y abre los ajustes.</li>
+</ul>
+<h2>Si actualizas desde la 1.1.0 o una anterior</h2>
+<p>La 1.1.1 cambió el certificado de la app, así que macOS te pedirá una vez más el acceso total al disco y la automatización de Finder. Desde la 1.1.1, los permisos se conservan al actualizar.</p>
+<h2>Si usabas CleanMac</h2>
+<p>Descarga <strong>RocketMac.dmg</strong> desde esta página, arrastra RocketMac a <strong>Aplicaciones</strong> y ábrela: trae sola tus ajustes de CleanMac. Concede los permisos y borra CleanMac con el Desinstalador de RocketMac.</p>
+<p>Gratis y de código abierto. Se distribuye sin notarización de Apple.</p>
+</body></html>
