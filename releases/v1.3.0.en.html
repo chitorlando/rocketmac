@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>RocketMac 1.3.0</title>
+<body><h1>RocketMac 1.3.0</h1>
+<p>The Uninstaller now finds what apps leave in system folders and in their vendor's folders, and removes all of it with a single password prompt.</p>
+<h2>What's new</h2>
+<ul>
+  <li><strong>System folders.</strong> Besides your Library, the Uninstaller checks <code>/Library</code> (Application Support, Caches, Preferences, LaunchAgents, LaunchDaemons, PrivilegedHelperTools and Logs) and the installer receipts. There it only selects what clearly belongs to the app: by its identifier, or a launch job that runs it. These items get their own section, “System Folders (Needs Your Password)”.</li>
+  <li><strong>Vendor folders.</strong> Many apps keep their data inside a folder named after their company, such as <code>Logi/LGHUB</code>. The Uninstaller looks inside them and offers only what belongs to that app. If you have another app from the same vendor, its files are left alone. Matches inside your Library are listed unselected, so you decide.</li>
+  <li><strong>One password.</strong> It stops the app's launch jobs and moves everything that needs administrator rights to the Trash, including the app itself when the system installed it, with a single password prompt. Nothing is deleted permanently: it goes to the Trash of its own disk. If you cancel, those items stay where they were and RocketMac tells you.</li>
+  <li><strong>Privacy &amp; Security.</strong> Before moving the app to the Trash, it removes the permissions you gave it, such as Accessibility or Input Monitoring. macOS only allows this while the app is still installed. If it can't, RocketMac explains how to remove it by hand and opens the settings.</li>
+</ul>
+<h2>If you're updating from 1.1.0 or earlier</h2>
+<p>1.1.1 changed the app's certificate, so macOS asks once more for Full Disk Access and Finder automation. Since 1.1.1, permissions persist across updates.</p>
+<h2>If you used CleanMac</h2>
+<p>Download <strong>RocketMac.dmg</strong> from this page, drag RocketMac to <strong>Applications</strong> and open it: it brings over your CleanMac settings by itself. Grant the permissions and delete CleanMac with RocketMac's Uninstaller.</p>
+<p>Free and open source. Distributed without Apple notarization.</p>
+</body></html>
