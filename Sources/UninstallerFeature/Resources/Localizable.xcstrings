@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@" : {
+      "comment" : "Message of the dialog that asks before uninstalling, when some items need the administrator password. The first argument says what goes to the Trash, the second that the password will be asked for.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ is still in Privacy & Security" : {
+      "comment" : "Title of the notice after uninstalling, when the permissions of some apps couldn't be reset. The argument lists their names, such as “Notes and Zoom”.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue en Privacidad y seguridad"
+          }
+        }
+      }
+    },
     "%lld leftover items will also be moved to the Trash, %@ in all. You can put everything back from there." : {
       "comment" : "Message of the dialog that asks before uninstalling apps. The arguments are how many of their leftover files go to the Trash with them, and the size of everything, such as “1.2 GB”.",
       "localizations" : {
@@ -204,6 +226,17 @@
         }
       }
     },
+    "Installer Receipts" : {
+      "comment" : "Group of the records macOS keeps of the packages it installed.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibos del instalador"
+          }
+        }
+      }
+    },
     "Launch Agents" : {
       "comment" : "Group of background helpers that start at login.",
       "localizations" : {
@@ -215,6 +248,17 @@
         }
       }
     },
+    "Launch Daemons" : {
+      "comment" : "Group of background programs that start with the Mac for every user.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daemons de inicio"
+          }
+        }
+      }
+    },
     "Logs" : {
       "comment" : "Group of an app's log files.",
       "localizations" : {
@@ -222,6 +266,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registros"
+          }
+        }
+      }
+    },
+    "macOS didn’t let RocketMac remove its permissions. In System Settings, open Privacy & Security, find it in each list, such as Accessibility, select it and click the minus button." : {
+      "comment" : "Explains how to remove an uninstalled app from Privacy & Security by hand, after RocketMac couldn't reset its permissions.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no dejó que RocketMac quitara sus permisos. En Ajustes del Sistema, abre Privacidad y seguridad, búscala en cada lista, como Accesibilidad, selecciónala y haz clic en el botón de quitar."
           }
         }
       }
@@ -311,6 +366,17 @@
         }
       }
     },
+    "Possible match" : {
+      "comment" : "Badge on a file that only possibly belongs to the app.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posible coincidencia"
+          }
+        }
+      }
+    },
     "Preferences" : {
       "comment" : "Group of an app's preference files.",
       "localizations" : {
@@ -318,6 +384,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferencias"
+          }
+        }
+      }
+    },
+    "Privacy & Security" : {
+      "comment" : "Group with the option to remove the app from the permissions of Privacy & Security.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad y seguridad"
+          }
+        }
+      }
+    },
+    "Privileged Helpers" : {
+      "comment" : "Group of an app's helper tools that run with administrator rights.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayudantes con privilegios"
           }
         }
       }
@@ -340,6 +428,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elimina apps por completo, junto con las preferencias, cachés y archivos de soporte que dejan atrás."
+          }
+        }
+      }
+    },
+    "Remove from Privacy & Security permissions" : {
+      "comment" : "Option that resets the permissions the user gave the app being uninstalled, such as Accessibility.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de los permisos de Privacidad y seguridad"
+          }
+        }
+      }
+    },
+    "Resets the permissions you gave this app and its helpers, such as Accessibility or Input Monitoring, before it goes to the Trash." : {
+      "comment" : "Explains the option that removes the app being uninstalled from Privacy & Security.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablece los permisos que diste a esta app y a sus ayudantes, como Accesibilidad o Monitorización de entrada, antes de moverla a la Papelera."
           }
         }
       }
@@ -406,6 +516,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una app para ver sus archivos."
+          }
+        }
+      }
+    },
+    "Select the app itself to remove it from Privacy & Security too." : {
+      "comment" : "Explains why the option that removes the app from Privacy & Security is off: the app itself isn't selected.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona la propia app para quitarla también de Privacidad y seguridad."
           }
         }
       }
@@ -531,6 +652,17 @@
         }
       }
     },
+    "System Folders (Needs Your Password)" : {
+      "comment" : "Group of an app's files in folders shared by every user, such as /Library. Removing them asks for the administrator password.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpetas del sistema (requiere tu contraseña)"
+          }
+        }
+      }
+    },
     "That’s %@ in all. You can put everything back from the Trash." : {
       "comment" : "Message of the dialog that asks before uninstalling, when there are no leftovers besides the apps or only leftovers. The argument is a size, such as “1.2 GB”.",
       "localizations" : {
@@ -560,6 +692,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta app está abierta. Detenla para desinstalarla."
+          }
+        }
+      }
+    },
+    "This item is in a folder of the app’s developer but isn’t clearly the app’s, so it isn’t selected automatically. Select it only if you’re sure." : {
+      "comment" : "Explains why a file that only possibly belongs to the app is not selected when the app is.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento está en una carpeta del desarrollador de la app, pero no está claro que sea de la app, así que no se selecciona automáticamente. Selecciónalo solo si estás seguro."
           }
         }
       }
@@ -708,6 +851,47 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "de %lld apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You’ll be asked for your administrator password once to move %lld items." : {
+      "comment" : "Part of the message of the dialog that asks before uninstalling, when some items need the administrator password, such as files in folders shared by every user or an app owned by the system. The argument is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You’ll be asked for your administrator password once to move %lld item."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You’ll be asked for your administrator password once to move %lld items."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se te pedirá tu contraseña de administrador una sola vez para mover %lld elemento."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se te pedirá tu contraseña de administrador una sola vez para mover %lld elementos."
                 }
               }
             }

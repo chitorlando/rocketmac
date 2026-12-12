@@ -1,6 +1,6 @@
 import Foundation
 
-extension String {
+public extension String {
     /// Characters a POSIX shell never treats specially, so words made only of them need no quotes.
     private static let shellSafeCharacters = Set(
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@%+=:,./_-"

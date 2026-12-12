@@ -26,6 +26,9 @@ public enum CleanupFailureClassifier {
     }
 
     private static func kind(ofSingle error: NSError) -> CleanupFailureKind? {
+        if let failure = error as Error as? PrivilegedCommandError {
+            return failure == .authorizationCancelled ? .authorizationCancelled : nil
+        }
         if let failure = error as Error as? CommandFailure {
             return failure.appleScriptErrorCode.flatMap(kind(ofStatus:))
         }

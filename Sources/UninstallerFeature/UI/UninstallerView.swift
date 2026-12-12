@@ -28,7 +28,13 @@ struct UninstallerView: View {
         case .uninstalling:
             BusyView(theme: theme)
         case .finished(let report):
-            CleanupCompletionView(report: report, theme: theme) { viewModel.done() }
+            CleanupCompletionView(report: report.cleanup, theme: theme) {
+                if !report.unresetPrivacyAppNames.isEmpty {
+                    PrivacyResetFailureNotice(appNames: report.unresetPrivacyAppNames)
+                }
+            } onDone: {
+                viewModel.done()
+            }
         }
     }
 }

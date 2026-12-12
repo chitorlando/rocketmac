@@ -83,3 +83,19 @@ struct AppSelectionRuleTests {
         #expect(rule.state(of: [], in: selection) == .none)
     }
 }
+
+struct AppSelectionRuleConfidenceTests {
+    @Test func selectingAnAppSkipsLeftoversThatOnlyPossiblyAreIts() {
+        let info = AppBundleInfo(url: URL(filePath: "/Applications/Tool.app"), bundleID: "com.tool.app", name: "Tool")
+        let clear = Leftover(item: CleanableItem(url: URL(filePath: "/home/Library/Caches/com.tool.app"), size: 1), kind: .caches)
+        let possible = Leftover(
+            item: CleanableItem(url: URL(filePath: "/home/Library/Application Support/Acme/Tool"), size: 1),
+            kind: .applicationSupport,
+            confidence: .possible
+        )
+        let app = InstalledApp(info: info, bundle: CleanableItem(url: info.url, size: 1), leftovers: [clear, possible])
+        let rule = AppSelectionRule(shared: .none)
+
+        #expect(rule.automaticItems(of: app) == [app.bundle, clear.item])
+    }
+}

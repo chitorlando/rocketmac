@@ -15,7 +15,7 @@ struct UninstallerRequestedAppTests {
             scanner: scanner,
             runningApps: FakeRunningApps(),
             runningProcesses: FakeRunningApps(),
-            cleanupService: CleanupService(remover: RecordingRemover())
+            uninstaller: TestUninstaller(remover: RecordingRemover()).service
         )
     }
 

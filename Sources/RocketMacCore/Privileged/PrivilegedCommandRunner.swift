@@ -1,5 +1,4 @@
 import Foundation
-import RocketMacCore
 
 /// Runs every job as root from one AppleScript process. macOS asks for the administrator
 /// password at the first job and remembers it for the rest of the process, so the user
@@ -53,7 +52,7 @@ public struct PrivilegedCommandRunner: PrivilegedCommandRunning {
         self.runner = runner
     }
 
-    public func run(_ jobs: [[ShellCommand]]) async throws -> [MaintenanceOutcome] {
+    public func run(_ jobs: [[ShellCommand]]) async throws -> [PrivilegedJobOutcome] {
         guard !jobs.isEmpty else { return [] }
         let jobLines = jobs.map { $0.map(\.commandLine).joined(separator: " && ") }
         let arguments = Self.scriptLines.flatMap { ["-e", $0] } + jobLines
@@ -61,7 +60,7 @@ public struct PrivilegedCommandRunner: PrivilegedCommandRunning {
             let output = try await runner.run(Self.osascript, arguments: arguments)
             return try PrivilegedBatchReport.outcomes(from: output, jobCount: jobs.count)
         } catch let failure as CommandFailure where failure.message.hasSuffix(Self.userCanceledCode) {
-            throw MaintenanceError.authorizationCancelled
+            throw PrivilegedCommandError.authorizationCancelled
         }
     }
 }

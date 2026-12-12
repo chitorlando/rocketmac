@@ -1,5 +1,4 @@
-import RocketMacCore
-@testable import MaintenanceFeature
+@testable import RocketMacCore
 import Foundation
 import Testing
 
@@ -59,7 +58,7 @@ struct PrivilegedCommandRunnerTests {
 
         let outcomes = try await PrivilegedCommandRunner(runner: spy).run(jobs)
 
-        #expect(outcomes == [.failed(.failed(message: "busy")), .succeeded])
+        #expect(outcomes == [.failed(message: "busy"), .succeeded])
     }
 
     @Test func reportsJobsSkippedByADismissedPrompt() async throws {
@@ -67,7 +66,7 @@ struct PrivilegedCommandRunnerTests {
 
         let outcomes = try await PrivilegedCommandRunner(runner: spy).run(jobs)
 
-        #expect(outcomes == [.failed(.authorizationCancelled), .failed(.authorizationCancelled)])
+        #expect(outcomes == [.cancelled, .cancelled])
     }
 
     @Test func doesNothingWithoutJobs() async throws {
@@ -81,7 +80,7 @@ struct PrivilegedCommandRunnerTests {
         let canceled = CommandFailure(status: 1, message: "execution error: User canceled. (-128)")
         let spy = SpyCommandRunner(failures: [PrivilegedCommandRunner.osascript: canceled])
 
-        await #expect(throws: MaintenanceError.authorizationCancelled) {
+        await #expect(throws: PrivilegedCommandError.authorizationCancelled) {
             try await PrivilegedCommandRunner(runner: spy).run(jobs)
         }
     }
@@ -98,7 +97,7 @@ struct PrivilegedCommandRunnerTests {
     @Test func rejectsUnreadableOutput() async {
         let spy = spy(answering: ["ok"])
 
-        await #expect(throws: MaintenanceError.unreadableResult) {
+        await #expect(throws: PrivilegedCommandError.unreadableResult) {
             try await PrivilegedCommandRunner(runner: spy).run(jobs)
         }
     }

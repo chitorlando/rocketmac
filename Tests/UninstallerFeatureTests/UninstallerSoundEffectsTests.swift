@@ -12,8 +12,8 @@ struct UninstallerSoundEffectsTests {
     @Test func anUninstallPlaysOnlyWhenItMovedSomethingToTheTrash() async {
         let moved = await CleanupService(remover: RecordingRemover()).clean([zoom.bundle])
 
-        #expect(UninstallerPhase.uninstalling.soundEffect(movingTo: .finished(moved)) == .appUninstalled)
-        #expect(UninstallerPhase.uninstalling.soundEffect(movingTo: .finished(CleanupReport())) == nil)
+        #expect(UninstallerPhase.uninstalling.soundEffect(movingTo: .finished(UninstallReport(cleanup: moved))) == .appUninstalled)
+        #expect(UninstallerPhase.uninstalling.soundEffect(movingTo: .finished(UninstallReport())) == nil)
     }
 
     /// The list loads again after each uninstall: it isn't a scan the user started.
@@ -24,7 +24,7 @@ struct UninstallerSoundEffectsTests {
     @Test func otherMovesPlayNothing() {
         #expect(UninstallerPhase.intro.soundEffect(movingTo: .loading) == nil)
         #expect(UninstallerPhase.browsing.soundEffect(movingTo: .uninstalling) == nil)
-        #expect(UninstallerPhase.finished(CleanupReport()).soundEffect(movingTo: .loading) == nil)
+        #expect(UninstallerPhase.finished(UninstallReport()).soundEffect(movingTo: .loading) == nil)
     }
 
     // MARK: Module
@@ -34,7 +34,7 @@ struct UninstallerSoundEffectsTests {
             scanner: StubAppScanner(events: [.discovered(count: 1), .analyzed(zoom)]),
             runningApps: FakeRunningApps(),
             runningProcesses: FakeRunningApps(),
-            cleanupService: CleanupService(remover: RecordingRemover())
+            uninstaller: TestUninstaller(remover: RecordingRemover()).service
         )
         let recorder = SoundEffectRecorder(UninstallerModule(viewModel: viewModel).soundEffects)
 

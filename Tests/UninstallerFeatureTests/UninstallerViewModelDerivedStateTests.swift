@@ -19,7 +19,7 @@ struct UninstallerViewModelDerivedStateTests {
             scanner: StubAppScanner(events: [.discovered(count: apps.count)] + apps.map { .analyzed($0) }),
             runningApps: runningApps,
             runningProcesses: runningApps,
-            cleanupService: CleanupService(remover: RecordingRemover())
+            uninstaller: TestUninstaller(remover: RecordingRemover()).service
         )
         await viewModel.startLoading().value
         return viewModel

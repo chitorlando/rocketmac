@@ -15,7 +15,7 @@ extension CleanupFailure {
             )
         case .unknown:
             return Text("It couldn’t be emptied.", bundle: .module, comment: "Why a Trash bin couldn't be emptied, when the reason isn't known.")
-        case .finderAutomationDenied, .inUse, .missing:
+        case .finderAutomationDenied, .inUse, .missing, .authorizationCancelled:
             return kind.message
         }
     }

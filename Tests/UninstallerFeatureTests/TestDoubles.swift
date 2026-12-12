@@ -11,6 +11,13 @@ struct FakeDirectoryReader: DirectoryReading {
     func childItems(of directory: URL) throws -> [URL] { tree[directory] ?? [] }
 }
 
+/// Returns predefined launchd jobs keyed by property list URL.
+struct FakeLaunchJobReader: LaunchJobReading {
+    var jobs: [URL: LaunchJobDefinition] = [:]
+
+    func job(at url: URL) -> LaunchJobDefinition? { jobs[url] }
+}
+
 /// Returns predefined sizes.
 struct FakeSizeCalculator: SizeCalculating {
     let sizes: [URL: Int64]
@@ -124,5 +131,110 @@ final class FakeRunningApps: RunningAppsProviding, RunningProcessesProviding {
     private static func isMainProcess(_ process: RunningProcess, of app: URL) -> Bool {
         process.executableURL.deletingLastPathComponent().path
             == app.standardizedFileURL.appending(path: "Contents/MacOS").path
+    }
+}
+
+/// Records every batch it is asked to run, so no test ever asks for a password. It answers
+/// with the configured outcomes, success for every job by default, or fails the whole batch.
+actor SpyPrivilegedCommandRunner: PrivilegedCommandRunning {
+    private let outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])?
+    private let error: (any Error)?
+    /// Commands run as the user, to tell which had run when each batch ran.
+    private let userCommands: SpyCommandRunner?
+    private(set) var batches: [[[ShellCommand]]] = []
+    /// The user's commands that had run when each batch ran.
+    private(set) var userCommandsBeforeBatches: [[String]] = []
+
+    init(
+        outcomes: (([[ShellCommand]]) -> [PrivilegedJobOutcome])? = nil,
+        throwing error: (any Error)? = nil,
+        watching userCommands: SpyCommandRunner? = nil
+    ) {
+        self.outcomes = outcomes
+        self.error = error
+        self.userCommands = userCommands
+    }
+
+    func run(_ jobs: [[ShellCommand]]) async throws -> [PrivilegedJobOutcome] {
+        batches.append(jobs)
+        userCommandsBeforeBatches.append(await userCommands?.commandLines ?? [])
+        if let error { throw error }
+        return outcomes?(jobs) ?? Array(repeating: .succeeded, count: jobs.count)
+    }
+
+    /// Every command of every batch, in order.
+    var commandLines: [String] {
+        batches.joined().joined().map(\.commandLine)
+    }
+}
+
+/// Records every command it is asked to run instead of running it, so no test ever runs
+/// `launchctl` or `tccutil`. The commands whose executable is listed fail.
+actor SpyCommandRunner: CommandRunning {
+    private let failing: Set<String>
+    private(set) var commandLines: [String] = []
+
+    init(failing: Set<String> = []) {
+        self.failing = failing
+    }
+
+    func run(_ executable: URL, arguments: [String]) async throws -> String {
+        commandLines.append(([executable.path] + arguments).map(\.shellQuoted).joined(separator: " "))
+        if failing.contains(executable.path) {
+            throw CommandFailure(status: 1, message: "\(executable.lastPathComponent) failed")
+        }
+        return ""
+    }
+}
+
+/// Tells the user can move anything but the listed items, such as an app owned by root.
+struct FakeMovability: ItemMovabilityChecking {
+    var immovable: Set<URL> = []
+
+    func userCanMove(_ url: URL) -> Bool { !immovable.contains(url) }
+}
+
+/// Puts every item in one Trash folder of the startup disk, as on a Mac whose home folder is
+/// on another disk.
+struct FakeTrashFolders: TrashFolderLocating {
+    var folder = URL(filePath: "/System/Volumes/Data/.Trashes/501")
+
+    func trashFolder(forItemAt url: URL) -> URL? { folder }
+}
+
+/// The uninstaller with every system tool replaced: user items go to `remover`, administrator
+/// batches to `privileged`, and `launchctl` or `tccutil` to `commands`. The apps' bundles
+/// are read from `bundles`.
+struct TestUninstaller {
+    static let userID: UInt32 = 501
+
+    let remover: any ItemRemoving
+    var privileged = SpyPrivilegedCommandRunner()
+    var commands = SpyCommandRunner()
+    var systemLocations = LeftoverCatalog.systemLocations()
+    var bundles = FakeDirectoryReader(tree: [:])
+    var helperInfos = FakeAppInfoReader(infos: [:])
+    var applicationFolders = [URL(filePath: "/Applications"), URL(filePath: "/Users/tester/Applications")]
+    var movability = FakeMovability()
+
+    var service: UninstallService {
+        UninstallService(
+            cleanupService: CleanupService(remover: remover),
+            systemMover: PrivilegedTrashMover(
+                runner: privileged,
+                trashFolders: FakeTrashFolders(),
+                reader: FakeDirectoryReader(tree: [:]),
+                owner: FileOwner(userID: Self.userID, groupID: 20)
+            ),
+            commandRunner: commands,
+            privacy: PrivacyPermissionResetter(
+                runner: commands,
+                helpers: EmbeddedHelperFinder(reader: bundles, infoReader: helperInfos)
+            ),
+            policy: SystemLeftoverPolicy(locations: systemLocations),
+            bundlePolicy: AppBundlePolicy(applicationFolders: applicationFolders),
+            movability: movability,
+            userID: Self.userID
+        )
     }
 }
