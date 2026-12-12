@@ -68,7 +68,7 @@ public struct MaintenanceService: MaintenanceRunning {
             outcomes = Array(repeating: .failed(.cancelled), count: tasks.count)
         } else {
             do {
-                outcomes = try await privilegedRunner.run(tasks.map { $0.commands(in: environment) })
+                outcomes = try await privilegedRunner.run(tasks.map { $0.commands(in: environment) }).map(MaintenanceOutcome.init)
             } catch {
                 outcomes = Array(repeating: .failed(MaintenanceError(error)), count: tasks.count)
             }

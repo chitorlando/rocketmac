@@ -12,6 +12,11 @@ struct MaintenanceErrorTests {
         #expect(MaintenanceError(MaintenanceError.authorizationCancelled) == .authorizationCancelled)
     }
 
+    @Test func mapsAdministratorBatchErrors() {
+        #expect(MaintenanceError(PrivilegedCommandError.authorizationCancelled) == .authorizationCancelled)
+        #expect(MaintenanceError(PrivilegedCommandError.unreadableResult) == .unreadableResult)
+    }
+
     @Test func mapsCancellation() {
         #expect(MaintenanceError(CancellationError()) == .cancelled)
     }

@@ -1,4 +1,5 @@
 import Foundation
+import RocketMacCore
 
 /// A maintenance routine and the commands that perform it.
 public enum MaintenanceTaskKind: String, CaseIterable, Identifiable, Sendable {
