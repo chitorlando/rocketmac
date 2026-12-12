@@ -14,16 +14,25 @@ struct GHubUninstallTests {
         return (app, UninstallPlan(items: items, of: [app]))
     }
 
-    @Test func selectsTheAppAndEveryLeftoverByDefault() async throws {
+    @Test func selectsTheAppAndEveryLeftoverButTheUsersVendorFolderByDefault() async throws {
         let (app, _) = try await plan()
 
-        #expect(Set(AppSelectionRule(shared: .none).automaticItems(of: app)) == Set(app.allItems))
+        let expected = Set(app.allItems.map(\.url)).subtracting([fixture.sharedFolder])
+        #expect(Set(AppSelectionRule(shared: .none).automaticItems(of: app).map(\.url)) == expected)
+    }
+
+    @Test func movesTheUsersVendorFolderAsTheUserWhenSelectedByHand() async throws {
+        let app = try #require(await fixture.scannedGHub())
+
+        let plan = UninstallPlan(items: app.allItems, of: [app])
+
+        #expect(Set(plan.userItems.map(\.url)) == [fixture.ghub.url, fixture.sharedFolder])
     }
 
     @Test func sortsTheItemsByWhoCanRemoveThem() async throws {
         let (_, plan) = try await plan()
 
-        #expect(Set(plan.userItems.map(\.url)) == [fixture.ghub.url, fixture.sharedFolder])
+        #expect(plan.userItems.map(\.url) == [fixture.ghub.url])
         #expect(Set(plan.systemLeftovers.map(\.item.url)) == [
             fixture.logiFolder, fixture.agentPlist, fixture.updaterPlist, fixture.receiptBOM, fixture.receiptPlist
         ])
@@ -51,8 +60,8 @@ struct GHubUninstallTests {
         #expect(lines.contains("/bin/mv /private/var/db/receipts/com.logi.ghub.pkg.plist \(trash)/com.logi.ghub.pkg.plist"))
         #expect(lines.last?.hasPrefix("/usr/sbin/chown -R -P 501:20 \(trash)/") == true)
         #expect(!lines.contains { $0.hasPrefix("/bin/rm") })
-        #expect(Set(remover.removed) == [fixture.ghub.url, fixture.sharedFolder])
-        #expect(report.cleanup.removedCount == 7)
+        #expect(remover.removed == [fixture.ghub.url])
+        #expect(report.cleanup.removedCount == 6)
         #expect(report.cleanup.failures.isEmpty)
         #expect(await uninstaller.commands.commandLines.isEmpty)
     }
@@ -69,8 +78,8 @@ struct GHubUninstallTests {
 
         #expect(Set(report.cleanup.failures.map(\.item.url)) == Set(plan.systemLeftovers.map(\.item.url)))
         #expect(report.cleanup.failures.allSatisfy { $0.kind == .authorizationCancelled })
-        #expect(Set(remover.removed) == [fixture.ghub.url, fixture.sharedFolder])
-        #expect(report.cleanup.removedCount == 2)
+        #expect(remover.removed == [fixture.ghub.url])
+        #expect(report.cleanup.removedCount == 1)
     }
 
     @Test func movesOnlyTheGHubFolderWhenAnotherLogitechAppIsInstalled() async throws {

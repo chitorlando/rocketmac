@@ -22,7 +22,14 @@ struct GHubLeftoverSearchTests {
             fixture.receiptPlist,
             fixture.sharedFolder
         ])
-        #expect(app.leftovers.allSatisfy { $0.confidence == .clear })
+    }
+
+    @Test func selectsTheSystemVendorFolderButOnlyListsTheUsersOne() async throws {
+        let app = try #require(await fixture.scannedGHub())
+
+        #expect(leftover(app, at: fixture.logiFolder)?.confidence == .clear)
+        #expect(leftover(app, at: fixture.sharedFolder)?.confidence == .possible)
+        #expect(app.leftovers.filter { $0.item.url != fixture.sharedFolder }.allSatisfy { $0.confidence == .clear })
     }
 
     @Test func marksTheSystemLeftoversAsNeedingThePassword() async throws {

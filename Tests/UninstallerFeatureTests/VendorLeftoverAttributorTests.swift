@@ -66,4 +66,35 @@ struct VendorLeftoverAttributorTests {
 
         #expect(try #require(candidates.first).confidence == .possible)
     }
+
+    @Test func listsWhatItFindsInTheUsersLibraryWithoutSelectingIt() async throws {
+        let home = URL(filePath: "/Users/tester")
+        let chrome = AppBundleInfo(
+            url: URL(filePath: "/Applications/Google Chrome.app"),
+            bundleID: "com.google.Chrome",
+            name: "Google Chrome",
+            alternateNames: ["Chrome"]
+        )
+        let support = home.appending(path: "Library/Application Support")
+        let google = support.appending(path: "Google")
+        let profile = google.appending(path: "Chrome")
+        let scanner = InstalledAppScanner(
+            applicationFolders: [URL(filePath: "/Applications")],
+            locator: FakeAppLocator(apps: [chrome.url]),
+            infoReader: FakeAppInfoReader(infos: [chrome.url: chrome]),
+            leftoverLocations: LeftoverCatalog.userLocations(home: home),
+            reader: FakeDirectoryReader(tree: [support: [google], google: [profile]]),
+            sizer: FakeSizeCalculator(sizes: [:]),
+            launchJobReader: FakeLaunchJobReader()
+        )
+        var apps: [InstalledApp] = []
+        for await case let .analyzed(app) in scanner.scan() {
+            apps.append(app)
+        }
+        let app = try #require(apps.first)
+
+        #expect(app.leftovers.map(\.item.url) == [google])
+        #expect(app.leftovers.first?.confidence == .possible)
+        #expect(AppSelectionRule(shared: .none).automaticItems(of: app) == [app.bundle])
+    }
 }

@@ -8,6 +8,10 @@ import Foundation
 /// is the app's, or when the rest are only files every app of the vendor shares, such as
 /// `machine_identifier`, and no other app of that vendor is installed. Otherwise only the
 /// app's own items are.
+///
+/// In the user's Library, what is found this way is only a possible match, listed but not
+/// selected with the app: the folder may hold the user's own data, such as a browser profile.
+/// In the system folders, a vendor recognized by the bundle ID is a clear match.
 public struct VendorLeftoverAttributor: Sendable {
     /// Rules the children of a vendor folder match by.
     public static let childRules: [MatchRule] = [.bundleID, .bundleIDPrefix, .appName, .executableName]
@@ -49,7 +53,8 @@ public struct VendorLeftoverAttributor: Sendable {
             let offersWholeFolder = rest.isEmpty
                 || (isOnlyApp && rest.allSatisfy { Self.sharedVendorNames.contains($0.lastPathComponent.lowercased()) })
             let urls = offersWholeFolder ? [folder.url] : own
-            result[app.id] = urls.map { LeftoverCandidate(url: $0, location: folder.location, confidence: confidence) }
+            let found = folder.location.scope == .user ? .possible : confidence
+            result[app.id] = urls.map { LeftoverCandidate(url: $0, location: folder.location, confidence: found) }
         }
         return result
     }
