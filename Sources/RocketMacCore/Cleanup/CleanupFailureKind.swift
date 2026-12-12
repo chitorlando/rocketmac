@@ -10,5 +10,7 @@ public enum CleanupFailureKind: Hashable, Sendable {
     case inUse
     /// It was gone before RocketMac got to it.
     case missing
+    /// Moving it needed the administrator password, and the user dismissed the prompt.
+    case authorizationCancelled
     case unknown
 }

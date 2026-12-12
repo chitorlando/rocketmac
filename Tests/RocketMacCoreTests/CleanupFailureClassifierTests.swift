@@ -24,6 +24,11 @@ struct CleanupFailureClassifierTests {
         #expect(kind(NSError(domain: NSOSStatusErrorDomain, code: -1743)) == .finderAutomationDenied)
     }
 
+    @Test func aDismissedPasswordPromptMeansCancelledAuthorization() {
+        #expect(kind(PrivilegedCommandError.authorizationCancelled) == .authorizationCancelled)
+        #expect(kind(PrivilegedCommandError.unreadableResult) == .unknown)
+    }
+
     @Test func fileSystemPermissionErrorsMeanProtected() {
         #expect(kind(CocoaError(.fileWriteNoPermission)) == .protectedByMacOS)
         #expect(kind(NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))) == .protectedByMacOS)
