@@ -21,11 +21,8 @@ public struct LeftoverAttributor: Sendable {
     }
 
     private func owners(of candidate: LeftoverCandidate, among apps: [AppBundleInfo]) -> [AppBundleInfo] {
-        let fileName = candidate.url.lastPathComponent
         let matches = apps.compactMap { app in
-            LeftoverMatcher
-                .strength(of: fileName, for: app, rules: candidate.location.rules)
-                .map { (app: app, strength: $0) }
+            LeftoverMatcher.strength(of: candidate, for: app).map { (app: app, strength: $0) }
         }
         guard let best = matches.map(\.strength).max() else { return [] }
         return matches.filter { $0.strength == best }.map(\.app)

@@ -5,10 +5,15 @@ public struct LeftoverLocation: Hashable, Sendable {
     public let url: URL
     public let kind: LeftoverKind
     public let rules: [MatchRule]
+    public let scope: LeftoverScope
 
-    public init(url: URL, kind: LeftoverKind, rules: [MatchRule]) {
+    public init(url: URL, kind: LeftoverKind, rules: [MatchRule], scope: LeftoverScope = .user) {
         self.url = url
         self.kind = kind
         self.rules = rules
+        self.scope = scope
     }
+
+    /// Whether moving its items to the Trash needs the administrator password.
+    public var needsAdministrator: Bool { scope == .system }
 }

@@ -7,7 +7,14 @@ struct InstalledAppMeasurer: Sendable {
 
     func measure(_ info: AppBundleInfo, leftovers candidates: [LeftoverCandidate]) -> InstalledApp {
         let leftovers = candidates
-            .map { Leftover(item: item(at: $0.url), kind: $0.location.kind) }
+            .map { candidate in
+                Leftover(
+                    item: item(at: candidate.url),
+                    kind: candidate.location.kind,
+                    needsAdministrator: candidate.location.needsAdministrator,
+                    launchJobLabel: candidate.launchJob?.label
+                )
+            }
             .sorted { $0.item.size > $1.item.size }
         return InstalledApp(info: info, bundle: item(at: info.url), leftovers: leftovers)
     }

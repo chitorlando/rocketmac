@@ -204,6 +204,17 @@
         }
       }
     },
+    "Installer Receipts" : {
+      "comment" : "Group of the records macOS keeps of the packages it installed.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibos del instalador"
+          }
+        }
+      }
+    },
     "Launch Agents" : {
       "comment" : "Group of background helpers that start at login.",
       "localizations" : {
@@ -211,6 +222,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agentes de inicio"
+          }
+        }
+      }
+    },
+    "Launch Daemons" : {
+      "comment" : "Group of background programs that start with the Mac for every user.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daemons de inicio"
           }
         }
       }
@@ -318,6 +340,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferencias"
+          }
+        }
+      }
+    },
+    "Privileged Helpers" : {
+      "comment" : "Group of an app's helper tools that run with administrator rights.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayudantes con privilegios"
           }
         }
       }

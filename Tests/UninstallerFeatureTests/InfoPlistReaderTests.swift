@@ -10,7 +10,8 @@ struct InfoPlistReaderTests {
             "CFBundleIdentifier": "com.example.editor",
             "CFBundleShortVersionString": "2.1",
             "CFBundleName": "Editor",
-            "CFBundleDisplayName": "Example Editor"
+            "CFBundleDisplayName": "Example Editor",
+            "CFBundleExecutable": "editor"
         ], to: "Editor.app/Contents/Info.plist")
         let app = folder.root.appending(path: "Editor.app")
 
@@ -21,6 +22,7 @@ struct InfoPlistReaderTests {
         #expect(info.name == "Editor")
         #expect(info.version == "2.1")
         #expect(info.alternateNames == ["Example Editor"])
+        #expect(info.executableName == "editor")
     }
 
     @Test func toleratesMissingOptionalKeys() throws {
@@ -32,6 +34,7 @@ struct InfoPlistReaderTests {
 
         #expect(info.version == nil)
         #expect(info.alternateNames.isEmpty)
+        #expect(info.executableName == nil)
     }
 
     @Test func returnsNilWithoutBundleIdentifier() throws {

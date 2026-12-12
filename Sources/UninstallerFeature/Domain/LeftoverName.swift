@@ -1,7 +1,7 @@
-/// File name prepared for matching: lowercased and without a known Library extension,
+/// File name prepared for matching: lowercased and without a known Library or receipt extension,
 /// so "com.Foo.App.plist" compares equal to "com.foo.app".
 struct LeftoverName {
-    private static let strippedExtensions: Set<String> = ["plist", "savedstate", "binarycookies"]
+    private static let strippedExtensions: Set<String> = ["plist", "savedstate", "binarycookies", "bom"]
 
     let value: String
 

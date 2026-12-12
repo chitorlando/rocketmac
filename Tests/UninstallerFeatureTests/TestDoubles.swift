@@ -11,6 +11,13 @@ struct FakeDirectoryReader: DirectoryReading {
     func childItems(of directory: URL) throws -> [URL] { tree[directory] ?? [] }
 }
 
+/// Returns predefined launchd jobs keyed by property list URL.
+struct FakeLaunchJobReader: LaunchJobReading {
+    var jobs: [URL: LaunchJobDefinition] = [:]
+
+    func job(at url: URL) -> LaunchJobDefinition? { jobs[url] }
+}
+
 /// Returns predefined sizes.
 struct FakeSizeCalculator: SizeCalculating {
     let sizes: [URL: Int64]
