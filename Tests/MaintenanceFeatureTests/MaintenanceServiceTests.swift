@@ -69,7 +69,7 @@ struct MaintenanceServiceTests {
     }
 
     @Test func givesEachAdministratorTaskItsOwnOutcome() async {
-        let privileged = SpyPrivilegedCommandRunner(outcomes: [.failed(.failed(message: "busy")), .succeeded])
+        let privileged = SpyPrivilegedCommandRunner(outcomes: [.failed(message: "busy"), .succeeded])
         let service = MaintenanceService(
             runner: SpyCommandRunner(),
             privilegedRunner: privileged,

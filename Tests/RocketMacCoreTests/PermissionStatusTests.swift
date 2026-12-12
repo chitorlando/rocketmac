@@ -16,5 +16,6 @@ struct PermissionStatusTests {
     @Test func linksToThePrivacyPanes() {
         #expect(PermissionSettingsPane.fullDiskAccess.url.absoluteString.hasSuffix("Privacy_AllFiles"))
         #expect(PermissionSettingsPane.automation.url.absoluteString.hasSuffix("Privacy_Automation"))
+        #expect(PermissionSettingsPane.privacy.url.absoluteString.hasSuffix("security?Privacy"))
     }
 }

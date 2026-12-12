@@ -113,4 +113,39 @@ struct InstalledAppScannerTests {
         #expect(events.first == .discovered(count: 2))
         #expect(events.count == 3)
     }
+
+    @Test func marksSystemLeftoversAndKeepsTheLabelOfTheirJobs() async throws {
+        let daemons = LeftoverLocation(url: URL(filePath: "/Library/LaunchDaemons"), kind: .launchDaemons, rules: [.bundleID, .launchJob], scope: .system)
+        let plist = daemons.url.appending(path: "updater.plist")
+        let job = LaunchJobDefinition(
+            label: "com.example.updater",
+            programPath: alpha.url.appending(path: "Contents/MacOS/updater").path,
+            runsAtLoad: true,
+            keepsAlive: false,
+            isDisabled: false
+        )
+        let scanner = InstalledAppScanner(
+            applicationFolders: [URL(filePath: "/Applications")],
+            locator: FakeAppLocator(apps: [alpha.url]),
+            infoReader: FakeAppInfoReader(infos: [alpha.url: alpha]),
+            leftoverLocations: [caches, daemons],
+            reader: FakeDirectoryReader(tree: [caches.url: [cache("Alpha")], daemons.url: [plist]]),
+            sizer: FakeSizeCalculator(sizes: [:]),
+            launchJobReader: FakeLaunchJobReader(jobs: [plist: job])
+        )
+
+        var apps: [InstalledApp] = []
+        for await case let .analyzed(app) in scanner.scan() {
+            apps.append(app)
+        }
+
+        let leftovers = try #require(apps.first?.leftovers)
+        let daemon = try #require(leftovers.first { $0.kind == .launchDaemons })
+        let ownCache = try #require(leftovers.first { $0.kind == .caches })
+        #expect(daemon.item.url == plist)
+        #expect(daemon.needsAdministrator)
+        #expect(daemon.launchJobLabel == "com.example.updater")
+        #expect(!ownCache.needsAdministrator)
+        #expect(ownCache.launchJobLabel == nil)
+    }
 }

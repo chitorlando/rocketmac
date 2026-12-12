@@ -23,6 +23,12 @@ extension CleanupFailureKind {
                 bundle: .module,
                 comment: "Why an item couldn't be moved to the Trash: it's open in another app."
             )
+        case .authorizationCancelled:
+            Text(
+                "It needs your administrator password, which wasn’t entered. It stayed where it was.",
+                bundle: .module,
+                comment: "Why an item couldn't be moved to the Trash: it needs the administrator password and the user dismissed the password prompt."
+            )
         case .missing:
             Text("It was no longer there.", bundle: .module, comment: "Why an item couldn't be moved to the Trash: it had already been removed.")
         case .unknown:

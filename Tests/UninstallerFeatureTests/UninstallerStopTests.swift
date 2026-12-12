@@ -29,7 +29,7 @@ struct UninstallerStopTests {
             scanner: StubAppScanner(events: [.discovered(count: apps.count)] + apps.map { .analyzed($0) }),
             runningApps: runningApps,
             runningProcesses: runningApps,
-            cleanupService: CleanupService(remover: remover)
+            uninstaller: TestUninstaller(remover: remover).service
         )
         await viewModel.startLoading().value
         return viewModel

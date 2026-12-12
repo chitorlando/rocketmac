@@ -6,5 +6,5 @@ public enum UninstallerPhase: Equatable, Sendable {
     case loading
     case browsing
     case uninstalling
-    case finished(CleanupReport)
+    case finished(UninstallReport)
 }

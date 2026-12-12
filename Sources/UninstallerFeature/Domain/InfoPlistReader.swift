@@ -16,7 +16,9 @@ public struct InfoPlistReader: AppInfoReading {
             bundleID: bundleID,
             name: name,
             version: nonEmptyString(plist["CFBundleShortVersionString"]),
-            alternateNames: alternateNames(in: plist, excluding: name)
+            alternateNames: alternateNames(in: plist, excluding: name),
+            executableName: nonEmptyString(plist["CFBundleExecutable"]),
+            developerName: nonEmptyString(plist["NSHumanReadableCopyright"]).flatMap(CopyrightHolder.name(in:))
         )
     }
 

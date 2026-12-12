@@ -10,7 +10,7 @@ struct UninstallerModuleTests {
             scanner: StubAppScanner(events: []),
             runningApps: FakeRunningApps(),
             runningProcesses: FakeRunningApps(),
-            cleanupService: CleanupService(remover: RecordingRemover())
+            uninstaller: TestUninstaller(remover: RecordingRemover()).service
         )
         return UninstallerModule(viewModel: viewModel)
     }

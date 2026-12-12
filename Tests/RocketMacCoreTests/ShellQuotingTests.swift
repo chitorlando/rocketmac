@@ -1,5 +1,4 @@
-import RocketMacCore
-@testable import MaintenanceFeature
+@testable import RocketMacCore
 import Foundation
 import Testing
 

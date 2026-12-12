@@ -9,6 +9,7 @@ public struct InstalledAppScanner: InstalledAppScanning {
     private let infoReader: any AppInfoReading
     private let leftoverLocations: [LeftoverLocation]
     private let reader: any DirectoryReading
+    private let launchJobReader: any LaunchJobReading
     private let measurer: InstalledAppMeasurer
     private let excludedBundleIDs: Set<String>
 
@@ -19,6 +20,7 @@ public struct InstalledAppScanner: InstalledAppScanning {
         leftoverLocations: [LeftoverLocation],
         reader: any DirectoryReading,
         sizer: any SizeCalculating,
+        launchJobReader: any LaunchJobReading = PlistLaunchJobReader(),
         excludedBundleIDs: Set<String> = []
     ) {
         self.applicationFolders = applicationFolders
@@ -26,6 +28,7 @@ public struct InstalledAppScanner: InstalledAppScanning {
         self.infoReader = infoReader
         self.leftoverLocations = leftoverLocations
         self.reader = reader
+        self.launchJobReader = launchJobReader
         self.measurer = InstalledAppMeasurer(sizer: sizer)
         self.excludedBundleIDs = Set(excludedBundleIDs.map { $0.lowercased() })
     }
@@ -53,8 +56,8 @@ public struct InstalledAppScanner: InstalledAppScanning {
         continuation.yield(.discovered(count: apps.count))
         guard !Task.isCancelled else { return }
 
-        let snapshot = LibrarySnapshot(locations: leftoverLocations, reader: reader)
-        let leftovers = LeftoverAttributor().attribute(snapshot.candidates, to: apps)
+        let search = LeftoverSearch(locations: leftoverLocations, reader: reader, launchJobs: launchJobReader)
+        let leftovers = search.leftovers(of: apps)
         let measurer = measurer
 
         await withTaskGroup(of: InstalledApp.self) { group in

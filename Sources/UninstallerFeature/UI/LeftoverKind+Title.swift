@@ -23,6 +23,12 @@ extension LeftoverKind {
             String(localized: "Launch Agents", bundle: .module, comment: "Group of background helpers that start at login.")
         case .scripts:
             String(localized: "App Scripts", bundle: .module, comment: "Group of an app's scripts folder.")
+        case .launchDaemons:
+            String(localized: "Launch Daemons", bundle: .module, comment: "Group of background programs that start with the Mac for every user.")
+        case .privilegedHelpers:
+            String(localized: "Privileged Helpers", bundle: .module, comment: "Group of an app's helper tools that run with administrator rights.")
+        case .receipts:
+            String(localized: "Installer Receipts", bundle: .module, comment: "Group of the records macOS keeps of the packages it installed.")
         }
     }
 }

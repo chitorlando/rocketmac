@@ -8,4 +8,9 @@ public enum MatchRule: Hashable, Sendable {
     case groupContainer
     /// The name equals the app name or one of its alternate names.
     case appName
+    /// The name equals the name of the app's executable, such as "lghub".
+    case executableName
+    /// The item is a launchd property list whose `Label` is the bundle ID or extends it, or
+    /// whose program, or what it plainly runs, is inside the app's bundle.
+    case launchJob
 }

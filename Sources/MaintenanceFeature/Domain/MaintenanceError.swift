@@ -15,6 +15,8 @@ public enum MaintenanceError: Error, Equatable, Sendable {
     init(_ error: any Error) {
         switch error {
         case let error as MaintenanceError: self = error
+        case PrivilegedCommandError.authorizationCancelled: self = .authorizationCancelled
+        case PrivilegedCommandError.unreadableResult: self = .unreadableResult
         case is CancellationError: self = .cancelled
         case let failure as CommandFailure: self = .failed(message: failure.message)
         default: self = .failed(message: error.localizedDescription)
