@@ -186,7 +186,8 @@ struct FakeTrashFolders: TrashFolderLocating {
 }
 
 /// The uninstaller with every system tool replaced: user items go to `remover`, administrator
-/// batches to `privileged`, and `launchctl` or `tccutil` to `commands`.
+/// batches to `privileged`, and `launchctl` or `tccutil` to `commands`. The apps' bundles
+/// are read from `bundles`.
 struct TestUninstaller {
     static let userID: UInt32 = 501
 
@@ -194,6 +195,8 @@ struct TestUninstaller {
     var privileged = SpyPrivilegedCommandRunner()
     var commands = SpyCommandRunner()
     var systemLocations = LeftoverCatalog.systemLocations()
+    var bundles = FakeDirectoryReader(tree: [:])
+    var helperInfos = FakeAppInfoReader(infos: [:])
 
     var service: UninstallService {
         UninstallService(
@@ -205,6 +208,10 @@ struct TestUninstaller {
                 owner: FileOwner(userID: Self.userID, groupID: 20)
             ),
             commandRunner: commands,
+            privacy: PrivacyPermissionResetter(
+                runner: commands,
+                helpers: EmbeddedHelperFinder(reader: bundles, infoReader: helperInfos)
+            ),
             policy: SystemLeftoverPolicy(locations: systemLocations),
             userID: Self.userID
         )

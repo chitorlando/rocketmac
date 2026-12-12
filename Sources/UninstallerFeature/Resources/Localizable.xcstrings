@@ -12,6 +12,17 @@
         }
       }
     },
+    "%@ is still in Privacy & Security" : {
+      "comment" : "Title of the notice after uninstalling, when the permissions of some apps couldn't be reset. The argument lists their names, such as “Notes and Zoom”.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue en Privacidad y seguridad"
+          }
+        }
+      }
+    },
     "%lld leftover items will also be moved to the Trash, %@ in all. You can put everything back from there." : {
       "comment" : "Message of the dialog that asks before uninstalling apps. The arguments are how many of their leftover files go to the Trash with them, and the size of everything, such as “1.2 GB”.",
       "localizations" : {
@@ -259,6 +270,17 @@
         }
       }
     },
+    "macOS didn’t let RocketMac remove its permissions. In System Settings, open Privacy & Security, find it in each list, such as Accessibility, select it and click the minus button." : {
+      "comment" : "Explains how to remove an uninstalled app from Privacy & Security by hand, after RocketMac couldn't reset its permissions.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no dejó que RocketMac quitara sus permisos. En Ajustes del Sistema, abre Privacidad y seguridad, búscala en cada lista, como Accesibilidad, selecciónala y haz clic en el botón de quitar."
+          }
+        }
+      }
+    },
     "Move %lld leftover items to the Trash?" : {
       "comment" : "Title of the dialog that asks before uninstalling, when only leftover files of apps are selected. The argument is how many.",
       "localizations" : {
@@ -366,6 +388,17 @@
         }
       }
     },
+    "Privacy & Security" : {
+      "comment" : "Group with the option to remove the app from the permissions of Privacy & Security.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad y seguridad"
+          }
+        }
+      }
+    },
     "Privileged Helpers" : {
       "comment" : "Group of an app's helper tools that run with administrator rights.",
       "localizations" : {
@@ -395,6 +428,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elimina apps por completo, junto con las preferencias, cachés y archivos de soporte que dejan atrás."
+          }
+        }
+      }
+    },
+    "Remove from Privacy & Security permissions" : {
+      "comment" : "Option that resets the permissions the user gave the app being uninstalled, such as Accessibility.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de los permisos de Privacidad y seguridad"
+          }
+        }
+      }
+    },
+    "Resets the permissions you gave this app and its helpers, such as Accessibility or Input Monitoring, before it goes to the Trash." : {
+      "comment" : "Explains the option that removes the app being uninstalled from Privacy & Security.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablece los permisos que diste a esta app y a sus ayudantes, como Accesibilidad o Monitorización de entrada, antes de moverla a la Papelera."
           }
         }
       }
@@ -461,6 +516,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una app para ver sus archivos."
+          }
+        }
+      }
+    },
+    "Select the app itself to remove it from Privacy & Security too." : {
+      "comment" : "Explains why the option that removes the app from Privacy & Security is off: the app itself isn't selected.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona la propia app para quitarla también de Privacidad y seguridad."
           }
         }
       }

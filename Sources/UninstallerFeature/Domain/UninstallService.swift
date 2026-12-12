@@ -4,7 +4,8 @@ import RocketMacCore
 
 /// Uninstalls apps and their leftovers, moving everything to the Trash.
 ///
-/// The launchd jobs of the property lists to remove are unloaded first, so they stop running.
+/// The apps are removed from Privacy & Security first, while macOS can still find them by their
+/// bundle ID. The launchd jobs of the property lists to remove are unloaded first, so they stop running.
 /// Leftovers in folders shared by every user, such as `/Library`, are moved in one batch
 /// behind a single administrator password prompt, together with the unloading of their jobs.
 /// Only items inside the system leftover locations are ever moved that way (see
@@ -13,6 +14,7 @@ public struct UninstallService: Uninstalling {
     private let cleanupService: CleanupService
     private let systemMover: any PrivilegedTrashMoving
     private let commandRunner: any CommandRunning
+    private let privacy: any PrivacyPermissionResetting
     private let policy: SystemLeftoverPolicy
     private let userID: UInt32
 
@@ -20,23 +22,30 @@ public struct UninstallService: Uninstalling {
         cleanupService: CleanupService,
         systemMover: any PrivilegedTrashMoving,
         commandRunner: any CommandRunning,
+        privacy: any PrivacyPermissionResetting,
         policy: SystemLeftoverPolicy,
         userID: UInt32 = getuid()
     ) {
         self.cleanupService = cleanupService
         self.systemMover = systemMover
         self.commandRunner = commandRunner
+        self.privacy = privacy
         self.policy = policy
         self.userID = userID
     }
 
     @concurrent
-    public func uninstall(_ plan: UninstallPlan) async -> CleanupReport {
-        var report = CleanupReport()
+    public func uninstall(_ plan: UninstallPlan) async -> UninstallReport {
+        var report = UninstallReport()
+        for app in plan.privacyResets where !Task.isCancelled {
+            if await !privacy.resetPermissions(of: app) {
+                report.unresetPrivacyAppNames.append(app.name)
+            }
+        }
         await unloadUserLaunchJobs(plan.userLaunchJobs)
-        report.merge(await moveSystemLeftovers(plan.systemLeftovers))
+        report.cleanup.merge(await moveSystemLeftovers(plan.systemLeftovers))
         guard !Task.isCancelled else { return report }
-        report.merge(await cleanupService.clean(plan.userItems))
+        report.cleanup.merge(await cleanupService.clean(plan.userItems))
         return report
     }
 

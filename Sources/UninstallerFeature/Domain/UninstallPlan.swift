@@ -1,8 +1,9 @@
 import Foundation
 import RocketMacCore
 
-/// What uninstalling the selected items involves: what the user can move to the Trash, what
-/// needs the administrator password, and which launchd jobs to unload first.
+/// What uninstalling the selected items involves: the apps whose Privacy & Security permissions
+/// to reset, what the user can move to the Trash, what needs the administrator password, and
+/// which launchd jobs to unload first.
 public struct UninstallPlan: Equatable, Sendable {
     /// Bundles and leftovers in the user's own folders.
     public let userItems: [CleanableItem]
@@ -10,15 +11,25 @@ public struct UninstallPlan: Equatable, Sendable {
     public let userLaunchJobs: [Leftover]
     /// Leftovers in folders shared by every user, moved behind one password prompt.
     public let systemLeftovers: [Leftover]
+    /// Apps to remove from Privacy & Security before they go to the Trash.
+    public let privacyResets: [AppBundleInfo]
 
-    public init(userItems: [CleanableItem], userLaunchJobs: [Leftover] = [], systemLeftovers: [Leftover] = []) {
+    public init(
+        userItems: [CleanableItem],
+        userLaunchJobs: [Leftover] = [],
+        systemLeftovers: [Leftover] = [],
+        privacyResets: [AppBundleInfo] = []
+    ) {
         self.userItems = userItems
         self.userLaunchJobs = userLaunchJobs
         self.systemLeftovers = systemLeftovers
+        self.privacyResets = privacyResets
     }
 
     /// Sorts the selected items of the listed apps by who can remove them.
-    public init(items: [CleanableItem], of apps: [InstalledApp]) {
+    ///
+    /// - Parameter privacyResets: Apps to remove from Privacy & Security first.
+    public init(items: [CleanableItem], of apps: [InstalledApp], privacyResets: [AppBundleInfo] = []) {
         var leftovers: [URL: Leftover] = [:]
         for leftover in apps.flatMap(\.leftovers) {
             leftovers[leftover.item.url] = leftover
@@ -37,8 +48,13 @@ public struct UninstallPlan: Equatable, Sendable {
                 userLaunchJobs.append(leftover)
             }
         }
-        self.init(userItems: userItems, userLaunchJobs: userLaunchJobs, systemLeftovers: systemLeftovers)
+        self.init(
+            userItems: userItems,
+            userLaunchJobs: userLaunchJobs,
+            systemLeftovers: systemLeftovers,
+            privacyResets: privacyResets
+        )
     }
 
-    public var isEmpty: Bool { userItems.isEmpty && systemLeftovers.isEmpty }
+    public var isEmpty: Bool { userItems.isEmpty && systemLeftovers.isEmpty && privacyResets.isEmpty }
 }

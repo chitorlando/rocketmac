@@ -52,8 +52,8 @@ struct GHubUninstallTests {
         #expect(lines.last?.hasPrefix("/usr/sbin/chown -R -P 501:20 \(trash)/") == true)
         #expect(!lines.contains { $0.hasPrefix("/bin/rm") })
         #expect(Set(remover.removed) == [fixture.ghub.url, fixture.sharedFolder])
-        #expect(report.removedCount == 7)
-        #expect(report.failures.isEmpty)
+        #expect(report.cleanup.removedCount == 7)
+        #expect(report.cleanup.failures.isEmpty)
         #expect(await uninstaller.commands.commandLines.isEmpty)
     }
 
@@ -67,10 +67,10 @@ struct GHubUninstallTests {
 
         let report = await uninstaller.service.uninstall(plan)
 
-        #expect(Set(report.failures.map(\.item.url)) == Set(plan.systemLeftovers.map(\.item.url)))
-        #expect(report.failures.allSatisfy { $0.kind == .authorizationCancelled })
+        #expect(Set(report.cleanup.failures.map(\.item.url)) == Set(plan.systemLeftovers.map(\.item.url)))
+        #expect(report.cleanup.failures.allSatisfy { $0.kind == .authorizationCancelled })
         #expect(Set(remover.removed) == [fixture.ghub.url, fixture.sharedFolder])
-        #expect(report.removedCount == 2)
+        #expect(report.cleanup.removedCount == 2)
     }
 
     @Test func movesOnlyTheGHubFolderWhenAnotherLogitechAppIsInstalled() async throws {
@@ -82,5 +82,39 @@ struct GHubUninstallTests {
         let lines = await uninstaller.privileged.commandLines
         #expect(lines.contains("/bin/mv '/Library/Application Support/Logi/LGHUB' \(trash)/LGHUB"))
         #expect(!lines.contains { $0.contains("machine_identifier") })
+    }
+
+    @Test func removesGHubAndItsAgentFromPrivacyAndSecurityBeforeMovingTheApp() async throws {
+        let app = try #require(await fixture.scannedGHub())
+        let items = AppSelectionRule(shared: .none).automaticItems(of: app)
+        let plan = UninstallPlan(items: items, of: [app], privacyResets: [app.info])
+        let agent = fixture.ghub.url.appending(path: "Contents/MacOS/lghub_agent.app")
+        let commands = SpyCommandRunner()
+        let remover = CommandOrderRemover(commands: commands)
+        let uninstaller = TestUninstaller(
+            remover: remover,
+            commands: commands,
+            bundles: FakeDirectoryReader(tree: [fixture.ghub.url.appending(path: "Contents/MacOS"): [agent]]),
+            helperInfos: FakeAppInfoReader(infos: [agent: AppBundleInfo(url: agent, bundleID: "com.logi.ghub.agent", name: "lghub_agent")])
+        )
+
+        let report = await uninstaller.service.uninstall(plan)
+
+        #expect(remover.commandsRun(before: fixture.ghub.url) == [
+            "/usr/bin/tccutil reset All com.logi.ghub",
+            "/usr/bin/tccutil reset All com.logi.ghub.agent"
+        ])
+        #expect(report.unresetPrivacyAppNames.isEmpty)
+    }
+
+    @Test func reportsGHubWhenItsPermissionsCannotBeReset() async throws {
+        let app = try #require(await fixture.scannedGHub())
+        let plan = UninstallPlan(items: [app.bundle], of: [app], privacyResets: [app.info])
+        let uninstaller = TestUninstaller(remover: RecordingRemover(), commands: SpyCommandRunner(failing: ["/usr/bin/tccutil"]))
+
+        let report = await uninstaller.service.uninstall(plan)
+
+        #expect(report.unresetPrivacyAppNames == ["lghub"])
+        #expect(report.cleanup.removedCount == 1)
     }
 }

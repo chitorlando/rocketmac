@@ -323,8 +323,8 @@ struct UninstallerViewModelTests {
             Issue.record("Expected the finished phase, got \(viewModel.phase)")
             return
         }
-        #expect(report.removedCount == 4)
-        #expect(report.freedBytes == 850)
+        #expect(report.cleanup.removedCount == 4)
+        #expect(report.cleanup.freedBytes == 850)
     }
 
     @Test func doesNothingWithoutASelection() async {
@@ -385,5 +385,61 @@ struct UninstallerViewModelTests {
         viewModel.requestUninstall()
 
         #expect(viewModel.pendingUninstall == UninstallConfirmation(appNames: ["Hub"], leftoverCount: 1, size: 15, systemItemCount: 1))
+    }
+
+    // MARK: Privacy & Security
+
+    @Test func removesSelectedAppsFromPrivacyAndSecurityByDefault() async {
+        let viewModel = await loadedViewModel()
+
+        #expect(!viewModel.resetsPrivacy(of: zoom))
+        #expect(!viewModel.canChangePrivacyReset(of: zoom))
+        viewModel.toggle(zoom)
+
+        #expect(viewModel.resetsPrivacy(of: zoom))
+        #expect(viewModel.canChangePrivacyReset(of: zoom))
+    }
+
+    @Test func canKeepAnAppInPrivacyAndSecurity() async {
+        let viewModel = await loadedViewModel()
+        viewModel.toggle(zoom)
+
+        viewModel.togglePrivacyReset(of: zoom)
+
+        #expect(!viewModel.resetsPrivacy(of: zoom))
+        viewModel.togglePrivacyReset(of: zoom)
+        #expect(viewModel.resetsPrivacy(of: zoom))
+    }
+
+    @Test func neverResetsTheAppWhenOnlyItsLeftoversAreSelected() async {
+        let viewModel = await loadedViewModel()
+        viewModel.toggle(item(zoom, "zoom-cache"))
+
+        viewModel.togglePrivacyReset(of: zoom)
+
+        #expect(!viewModel.resetsPrivacy(of: zoom))
+    }
+
+    @Test func resetsThePermissionsOfTheUninstalledAppsAndReportsFailures() async {
+        let commands = SpyCommandRunner(failing: ["/usr/bin/tccutil"])
+        let viewModel = UninstallerViewModel(
+            scanner: StubAppScanner(events: [.discovered(count: 2), .analyzed(zoom), .analyzed(notes)]),
+            runningApps: FakeRunningApps(),
+            runningProcesses: FakeRunningApps(),
+            uninstaller: TestUninstaller(remover: remover, commands: commands).service
+        )
+        await viewModel.startLoading().value
+        viewModel.toggle(zoom)
+        viewModel.toggle(notes)
+        viewModel.togglePrivacyReset(of: notes)
+
+        await viewModel.uninstall()?.value
+
+        #expect(await commands.commandLines == ["/usr/bin/tccutil reset All com.example.zoom"])
+        guard case .finished(let report) = viewModel.phase else {
+            Issue.record("Expected the finished phase, got \(viewModel.phase)")
+            return
+        }
+        #expect(report.unresetPrivacyAppNames == ["Zoom"])
     }
 }

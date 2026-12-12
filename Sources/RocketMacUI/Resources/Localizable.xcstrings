@@ -171,6 +171,17 @@
         }
       }
     },
+    "Open Privacy & Security Settings" : {
+      "comment" : "Button that opens the Privacy & Security pane of System Settings.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir los ajustes de Privacidad y seguridad"
+          }
+        }
+      }
+    },
     "RocketMac isn’t allowed to control Finder. Allow it in the Automation settings and try again." : {
       "comment" : "Why an item couldn't be moved to the Trash, or the Trash couldn't be emptied: the user didn't let RocketMac control Finder.",
       "localizations" : {

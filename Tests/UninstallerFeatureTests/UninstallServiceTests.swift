@@ -19,7 +19,7 @@ struct UninstallServiceTests {
 
         #expect(await uninstaller.commands.commandLines == ["/bin/launchctl bootout gui/501/com.foo.agent"])
         #expect(remover.removed == [agent.item.url])
-        #expect(report.removedCount == 1)
+        #expect(report.cleanup.removedCount == 1)
         #expect(await uninstaller.privileged.batches.isEmpty)
     }
 
@@ -35,8 +35,8 @@ struct UninstallServiceTests {
 
         let report = await uninstaller.service.uninstall(UninstallPlan(userItems: [], systemLeftovers: outside))
 
-        #expect(report.failures.count == outside.count)
-        #expect(report.removedCount == 0)
+        #expect(report.cleanup.failures.count == outside.count)
+        #expect(report.cleanup.removedCount == 0)
         #expect(await uninstaller.privileged.batches.isEmpty)
     }
 
@@ -45,7 +45,7 @@ struct UninstallServiceTests {
 
         let report = await uninstaller.service.uninstall(UninstallPlan(userItems: []))
 
-        #expect(report == CleanupReport())
+        #expect(report == UninstallReport())
         #expect(await uninstaller.privileged.batches.isEmpty)
         #expect(await uninstaller.commands.commandLines.isEmpty)
     }

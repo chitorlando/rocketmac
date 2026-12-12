@@ -45,6 +45,8 @@ public final class UninstallerViewModel: ObservableObject {
     /// Apps without any are left out.
     @Published private var backgroundProcessesByApp: [InstalledApp.ID: [RunningProcess]] = [:]
     @Published public private(set) var stoppingAppIDs: Set<InstalledApp.ID> = []
+    /// Apps the user chose not to remove from Privacy & Security when they are uninstalled.
+    @Published private var keptPrivacyAppIDs: Set<InstalledApp.ID> = []
     /// Apps still open, or with processes still running, after the last time they were stopped.
     @Published public private(set) var unstoppedAppIDs: Set<InstalledApp.ID> = []
     /// What the user is asked to confirm before `uninstall()` moves it to the Trash, or
@@ -158,6 +160,7 @@ public final class UninstallerViewModel: ObservableObject {
         runningAppIDs = []
         backgroundProcessesByApp = [:]
         unstoppedAppIDs = []
+        keptPrivacyAppIDs = []
         lockedItemIDs = []
         discoveredCount = nil
         analyzedCount = 0
@@ -286,7 +289,7 @@ public final class UninstallerViewModel: ObservableObject {
         let items = selectedItems
         guard !items.isEmpty else { return nil }
         phase = .uninstalling
-        let plan = UninstallPlan(items: items, of: apps)
+        let plan = UninstallPlan(items: items, of: apps, privacyResets: selectedApps.filter(resetsPrivacy).map(\.info))
         let task = Task {
             let report = await uninstaller.uninstall(plan)
             guard !Task.isCancelled else { return }
@@ -320,6 +323,26 @@ public final class UninstallerViewModel: ObservableObject {
     /// Processes running from inside the app while it isn't open, such as its background agents.
     public func backgroundProcesses(of app: InstalledApp) -> [RunningProcess] {
         backgroundProcessesByApp[app.id] ?? []
+    }
+
+    // MARK: Privacy & Security
+
+    /// Whether uninstalling removes the app from Privacy & Security too. It does by default
+    /// whenever the app itself is selected, unless the user turned it off.
+    public func resetsPrivacy(of app: InstalledApp) -> Bool {
+        canChangePrivacyReset(of: app) && !keptPrivacyAppIDs.contains(app.id)
+    }
+
+    /// The permissions can only be reset with the app, while it is still in place.
+    public func canChangePrivacyReset(of app: InstalledApp) -> Bool {
+        isSelected(app.bundle) && !isRunning(app)
+    }
+
+    public func togglePrivacyReset(of app: InstalledApp) {
+        guard canChangePrivacyReset(of: app) else { return }
+        if keptPrivacyAppIDs.remove(app.id) == nil {
+            keptPrivacyAppIDs.insert(app.id)
+        }
     }
 
     // MARK: Selection

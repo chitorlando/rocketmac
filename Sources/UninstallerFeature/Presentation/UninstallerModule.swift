@@ -75,6 +75,7 @@ public extension UninstallerModule {
                 cleanupService: CleanupService(remover: FallbackItemRemover.trashWithFinderFallback),
                 systemMover: PrivilegedTrashMover(),
                 commandRunner: CommandRunner(),
+                privacy: PrivacyPermissionResetter(),
                 policy: SystemLeftoverPolicy(locations: systemLocations)
             )
         )

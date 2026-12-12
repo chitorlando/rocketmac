@@ -22,6 +22,7 @@ struct AppDetailView: View {
                     ForEach(AppItemSection.sections(of: app)) { section in
                         AppItemSectionView(section: section, viewModel: viewModel, theme: theme)
                     }
+                    PrivacyResetSectionView(app: app, viewModel: viewModel, theme: theme)
                 }
             }
             .scrollIndicators(.never)
