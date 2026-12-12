@@ -33,6 +33,7 @@ struct PrivacyResetFailureNotice: View {
                 PrivacySettingsButton()
                     .foregroundStyle(.tint)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
