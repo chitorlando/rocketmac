@@ -12,7 +12,8 @@ struct InstalledAppMeasurer: Sendable {
                     item: item(at: candidate.url),
                     kind: candidate.location.kind,
                     needsAdministrator: candidate.location.needsAdministrator,
-                    launchJobLabel: candidate.launchJob?.label
+                    launchJobLabel: candidate.launchJob?.label,
+                    confidence: candidate.confidence
                 )
             }
             .sorted { $0.item.size > $1.item.size }

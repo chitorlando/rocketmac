@@ -1,9 +1,10 @@
 import RocketMacCore
 
-/// Selects whole apps without ever picking a shared leftover automatically.
+/// Selects whole apps without ever picking a shared or uncertain leftover automatically.
 ///
-/// Choosing an app marks its bundle and the leftovers no other installed app uses.
-/// Shared leftovers can only be marked one by one, on purpose.
+/// Choosing an app marks its bundle and the leftovers no other installed app uses that
+/// clearly belong to it. Shared leftovers, and those that only possibly belong to it (see
+/// `LeftoverConfidence`), can only be marked one by one, on purpose.
 public struct AppSelectionRule: Sendable {
     public let shared: SharedLeftovers
 
@@ -11,9 +12,11 @@ public struct AppSelectionRule: Sendable {
         self.shared = shared
     }
 
-    /// The bundle followed by every leftover that is not shared.
+    /// The bundle followed by every leftover that is clearly the app's and not shared.
     public func automaticItems(of app: InstalledApp) -> [CleanableItem] {
-        app.allItems.filter { !shared.contains($0) }
+        [app.bundle] + app.leftovers
+            .filter { $0.confidence == .clear && !shared.contains($0.item) }
+            .map(\.item)
     }
 
     public func state(of app: InstalledApp, in selection: ItemSelection) -> ItemSelection.State {

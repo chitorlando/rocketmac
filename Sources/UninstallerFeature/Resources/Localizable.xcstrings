@@ -333,6 +333,17 @@
         }
       }
     },
+    "Possible match" : {
+      "comment" : "Badge on a file that only possibly belongs to the app.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posible coincidencia"
+          }
+        }
+      }
+    },
     "Preferences" : {
       "comment" : "Group of an app's preference files.",
       "localizations" : {
@@ -593,6 +604,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta app está abierta. Detenla para desinstalarla."
+          }
+        }
+      }
+    },
+    "This item is in a folder of the app’s developer but isn’t clearly the app’s, so it isn’t selected automatically. Select it only if you’re sure." : {
+      "comment" : "Explains why a file that only possibly belongs to the app is not selected when the app is.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento está en una carpeta del desarrollador de la app, pero no está claro que sea de la app, así que no se selecciona automáticamente. Selecciónalo solo si estás seguro."
           }
         }
       }

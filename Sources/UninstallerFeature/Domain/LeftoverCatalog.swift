@@ -11,19 +11,24 @@ public enum LeftoverCatalog {
         let identified: [MatchRule] = [.bundleID, .bundleIDPrefix]
         let named: [MatchRule] = [.bundleID, .bundleIDPrefix, .appName]
 
-        func location(_ path: String, _ kind: LeftoverKind, _ rules: [MatchRule]) -> LeftoverLocation {
-            LeftoverLocation(url: library.appending(path: path), kind: kind, rules: rules)
+        func location(
+            _ path: String,
+            _ kind: LeftoverKind,
+            _ rules: [MatchRule],
+            vendorFolders: Bool = false
+        ) -> LeftoverLocation {
+            LeftoverLocation(url: library.appending(path: path), kind: kind, rules: rules, searchesVendorFolders: vendorFolders)
         }
 
         return [
-            location("Application Support", .applicationSupport, named),
-            location("Caches", .caches, named),
+            location("Application Support", .applicationSupport, named, vendorFolders: true),
+            location("Caches", .caches, named, vendorFolders: true),
             location("Preferences", .preferences, identified),
             location("Preferences/ByHost", .preferences, identified),
             location("Containers", .containers, identified),
             location("Group Containers", .groupContainers, [.groupContainer]),
             location("Saved Application State", .savedState, [.bundleID]),
-            location("Logs", .logs, named),
+            location("Logs", .logs, named, vendorFolders: true),
             location("HTTPStorages", .webData, identified),
             location("WebKit", .webData, identified),
             location("Cookies", .webData, [.bundleID]),
@@ -35,7 +40,8 @@ public enum LeftoverCatalog {
     /// Folders shared by every user, whose items need the administrator password to move.
     ///
     /// Matching is strict there: only the bundle ID, names that extend it and, for launchd
-    /// property lists, the job's label or program. An app's name alone could be anyone's.
+    /// property lists, the job's label or program. An app's name alone could be anyone's, so it
+    /// only counts inside a folder named after the app's vendor (see `VendorLeftoverAttributor`).
     public static func systemLocations(
         library: URL = URL(filePath: "/Library"),
         receipts: URL = receiptsFolder
@@ -43,15 +49,26 @@ public enum LeftoverCatalog {
         let identified: [MatchRule] = [.bundleID, .bundleIDPrefix]
         let launched: [MatchRule] = identified + [.launchJob]
 
-        func location(_ path: String, _ kind: LeftoverKind, _ rules: [MatchRule]) -> LeftoverLocation {
-            LeftoverLocation(url: library.appending(path: path), kind: kind, rules: rules, scope: .system)
+        func location(
+            _ path: String,
+            _ kind: LeftoverKind,
+            _ rules: [MatchRule],
+            vendorFolders: Bool = false
+        ) -> LeftoverLocation {
+            LeftoverLocation(
+                url: library.appending(path: path),
+                kind: kind,
+                rules: rules,
+                scope: .system,
+                searchesVendorFolders: vendorFolders
+            )
         }
 
         return [
-            location("Application Support", .applicationSupport, identified),
-            location("Caches", .caches, identified),
+            location("Application Support", .applicationSupport, identified, vendorFolders: true),
+            location("Caches", .caches, identified, vendorFolders: true),
             location("Preferences", .preferences, identified),
-            location("Logs", .logs, identified),
+            location("Logs", .logs, identified, vendorFolders: true),
             location("LaunchAgents", .launchAgents, launched),
             location("LaunchDaemons", .launchDaemons, launched),
             location("PrivilegedHelperTools", .privilegedHelpers, identified),

@@ -56,8 +56,8 @@ public struct InstalledAppScanner: InstalledAppScanning {
         continuation.yield(.discovered(count: apps.count))
         guard !Task.isCancelled else { return }
 
-        let snapshot = LibrarySnapshot(locations: leftoverLocations, reader: reader, launchJobs: launchJobReader)
-        let leftovers = LeftoverAttributor().attribute(snapshot.candidates, to: apps)
+        let search = LeftoverSearch(locations: leftoverLocations, reader: reader, launchJobs: launchJobReader)
+        let leftovers = search.leftovers(of: apps)
         let measurer = measurer
 
         await withTaskGroup(of: InstalledApp.self) { group in

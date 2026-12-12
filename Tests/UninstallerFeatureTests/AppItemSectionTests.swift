@@ -35,3 +35,19 @@ struct AppItemSectionTests {
         #expect(AppItemSection.sections(of: app).map(\.category) == [.application])
     }
 }
+
+struct AppItemSectionConfidenceTests {
+    @Test func flagsTheItemsThatOnlyPossiblyBelongToTheApp() throws {
+        let info = AppBundleInfo(url: URL(filePath: "/Applications/Tool.app"), bundleID: "com.tool.app", name: "Tool")
+        let possible = Leftover(
+            item: CleanableItem(url: URL(filePath: "/home/Library/Application Support/Acme/Tool"), size: 1),
+            kind: .applicationSupport,
+            confidence: .possible
+        )
+        let app = InstalledApp(info: info, bundle: CleanableItem(url: info.url, size: 1), leftovers: [possible])
+
+        let support = try #require(AppItemSection.sections(of: app).last)
+
+        #expect(support.possibleMatchIDs == [possible.id])
+    }
+}

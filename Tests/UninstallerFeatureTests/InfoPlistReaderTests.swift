@@ -49,3 +49,24 @@ struct InfoPlistReaderTests {
         #expect(reader.info(forAppAt: folder.root.appending(path: "Empty.app")) == nil)
     }
 }
+
+struct InfoPlistDeveloperNameTests {
+    @Test(arguments: [
+        ("Copyright © 2019 Logitech. All rights reserved.", "Logitech"),
+        ("© 2023 Microsoft Corporation", "Microsoft"),
+        ("Copyright (c) 2020-2024 Google LLC", "Google"),
+        ("All rights reserved.", nil)
+    ] as [(String, String?)])
+    func readsTheDeveloperFromTheCopyright(copyright: String, developer: String?) throws {
+        let folder = try TemporaryFolder()
+        defer { folder.remove() }
+        try folder.writePlist(
+            ["CFBundleIdentifier": "com.example.tool", "NSHumanReadableCopyright": copyright],
+            to: "Tool.app/Contents/Info.plist"
+        )
+
+        let info = try #require(InfoPlistReader().info(forAppAt: folder.root.appending(path: "Tool.app")))
+
+        #expect(info.developerName == developer)
+    }
+}
