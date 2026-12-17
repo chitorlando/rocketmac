@@ -24,6 +24,10 @@ make test   # compila y ejecuta los tests
 make run    # compila y lanza la app
 ```
 
+No necesitas variables de entorno, archivo `.env`, claves ni certificado: la app se firma
+en local sin identidad. Las claves de firma y de actualizaciones solo existen en la
+publicación de versiones y nunca se comparten.
+
 Si tu Mac no puede compilar el proyecto, la CI de tu pull request genera la app y puedes
 descargarla para probarla (ver [Desarrollo](README.md#desarrollo)).
 
@@ -98,6 +102,10 @@ cd rocketmac
 make test   # builds and runs the tests
 make run    # builds and launches the app
 ```
+
+You don't need environment variables, a `.env` file, keys or a certificate: the app is
+signed locally without an identity. The signing and update keys are only used to publish
+releases and are never shared.
 
 If your Mac can't build the project, your pull request's CI builds the app and you can
 download it to try it (see [Desarrollo](README.md#desarrollo)).
